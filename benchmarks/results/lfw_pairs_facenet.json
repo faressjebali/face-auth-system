@@ -1,0 +1,72 @@
+{
+  "dataset": "LFW View 1 test split via sklearn.datasets.fetch_lfw_pairs(subset='test')",
+  "n_pairs": 1000,
+  "n_same": 500,
+  "n_different": 500,
+  "backend": "Facenet",
+  "embedding_dim": 128,
+  "dlib_available": false,
+  "face_detected_rate": 0.9925,
+  "scores": {
+    "deep": {
+      "auc": 0.9881,
+      "auc_sklearn": 0.9881,
+      "eer": 0.034,
+      "eer_threshold": 0.35,
+      "operating_threshold": 0.6,
+      "far_at_operating_threshold": 0.0,
+      "frr_at_operating_threshold": 0.222
+    },
+    "deep_biohash": {
+      "auc": 0.9809,
+      "auc_sklearn": 0.9809,
+      "eer": 0.06,
+      "eer_threshold": 0.623,
+      "operating_threshold": 0.8,
+      "far_at_operating_threshold": 0.0,
+      "frr_at_operating_threshold": 0.758
+    },
+    "lbph": {
+      "auc": 0.7063,
+      "auc_sklearn": 0.7061,
+      "eer": 0.357,
+      "eer_threshold": 0.096,
+      "operating_threshold": 0.6,
+      "far_at_operating_threshold": 0.0,
+      "frr_at_operating_threshold": 1.0
+    },
+    "fused": {
+      "auc": 0.9843,
+      "auc_sklearn": 0.9843,
+      "eer": 0.044,
+      "eer_threshold": 0.248,
+      "operating_threshold": 0.6,
+      "far_at_operating_threshold": 0.0,
+      "frr_at_operating_threshold": 0.882
+    },
+    "fused_biohash": {
+      "auc": 0.9634,
+      "auc_sklearn": 0.9634,
+      "eer": 0.099,
+      "eer_threshold": 0.41,
+      "operating_threshold": 0.6,
+      "far_at_operating_threshold": 0.0,
+      "frr_at_operating_threshold": 0.89
+    }
+  },
+  "bona_fide_checks": {
+    "n_real_images": 2000,
+    "fft_deepfake_false_alarm_rate": 1.0,
+    "lbp_liveness_false_reject_rate": 1.0,
+    "fft_threshold": 0.55,
+    "fft_score_median": 0.7311,
+    "lbp_threshold": 0.55,
+    "lbp_score_median": 0.0254
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11"
+  },
+  "runtime_sec": 690.6,
+  "command": "python benchmarks/lfw_pairs.py --backend Facenet"
+}
