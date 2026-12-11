@@ -2,6 +2,7 @@
 
 import pytest
 
+from face_auth import config
 from face_auth.authenticator import Authenticator
 
 
@@ -89,7 +90,7 @@ def test_zero_weights_raises():
 
 
 # ---------------------------------------------------------------------------
-# Fusion with the shipped configuration (0.4 classical / 0.6 deep, t = 0.6)
+# Fusion with the shipped configuration (0.4 classical / 0.6 deep, calibrated t)
 # ---------------------------------------------------------------------------
 
 
@@ -97,7 +98,7 @@ def test_default_weights_and_threshold():
     a = Authenticator()
     assert a.classical_weight == pytest.approx(0.4)
     assert a.deep_weight == pytest.approx(0.6)
-    assert a.threshold == pytest.approx(0.6)
+    assert a.threshold == pytest.approx(config.AUTH_THRESHOLD)
 
 
 @pytest.mark.parametrize(
@@ -114,12 +115,14 @@ def test_fused_score_is_weighted_mean(classical, deep, expected):
 
 
 def test_score_exactly_at_threshold_is_granted():
-    # 0.4 * 0.6 + 0.6 * 0.6 = 0.6 -> ">=" means GRANTED
-    assert Authenticator().authenticate(0.6, 0.6).decision == "GRANTED"
+    # Equal inputs fuse to themselves; ">=" means GRANTED at the threshold.
+    t = config.AUTH_THRESHOLD
+    assert Authenticator().authenticate(t, t).decision == "GRANTED"
 
 
 def test_score_just_below_threshold_is_denied():
-    assert Authenticator().authenticate(0.59, 0.59).decision == "DENIED"
+    t = config.AUTH_THRESHOLD - 0.01
+    assert Authenticator().authenticate(t, t).decision == "DENIED"
 
 
 def test_classical_path_alone_cannot_grant():

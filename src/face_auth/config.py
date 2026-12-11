@@ -8,6 +8,11 @@ here so that every module imports from a single source of truth.
 import os
 from pathlib import Path
 
+# Decision thresholds marked "calibrated" come from benchmarks/calibrate.py on the
+# LFW View 1 *train* split with FaceNet (results/calibration_facenet.json):
+# recognition at <= 0.1 % train FAR, spoof heuristics at <= 5 % false alarms on
+# genuine photos. Test-split error rates are reported in the README.
+
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
@@ -59,14 +64,14 @@ LBPH_MAX_CONFIDENCE: float = 100.0  # Raw LBPH confidence ceiling for normalizat
 FACENET_BACKEND: str = "Facenet"
 ARCFACE_BACKEND: str = "ArcFace"
 # Cosine *distance* threshold (lower = more similar; match if distance < threshold)
-DEEP_DISTANCE_THRESHOLD: float = 0.40
+DEEP_DISTANCE_THRESHOLD: float = 0.482  # calibrated (was 0.40)
 
 # ---------------------------------------------------------------------------
 # Score Fusion / Authenticator
 # ---------------------------------------------------------------------------
 CLASSICAL_WEIGHT: float = 0.4
 DEEP_WEIGHT: float = 0.6
-AUTH_THRESHOLD: float = 0.6         # Combined score >= threshold → GRANTED
+AUTH_THRESHOLD: float = 0.486       # Combined score >= threshold → GRANTED; calibrated (was 0.6)
 
 # ---------------------------------------------------------------------------
 # Liveness Detection
@@ -74,12 +79,12 @@ AUTH_THRESHOLD: float = 0.6         # Combined score >= threshold → GRANTED
 EAR_THRESHOLD: float = 0.25         # EAR below this → blink detected
 EAR_CONSEC_FRAMES: int = 3          # Min consecutive low-EAR frames for blink
 BLINKS_REQUIRED: int = 1            # Blinks needed to pass liveness
-LBP_LIVENESS_THRESHOLD: float = 0.55
+LBP_LIVENESS_THRESHOLD: float = 0.0189  # calibrated (was 0.55)
 
 # ---------------------------------------------------------------------------
 # Deepfake Detection
 # ---------------------------------------------------------------------------
-FFT_ARTIFACT_THRESHOLD: float = 0.55   # Normalized spectral score above this → fake
+FFT_ARTIFACT_THRESHOLD: float = 0.772  # Spectral score >= this → fake; calibrated (was 0.55)
 
 # ---------------------------------------------------------------------------
 # Security Monitor
@@ -95,7 +100,7 @@ RATE_LIMIT_MAX_ATTEMPTS: int = 3
 KEY_DERIVATION_ITERATIONS: int = 100_000
 VAULT_SALT_SIZE: int = 16              # bytes
 VAULT_NONCE_SIZE: int = 12             # bytes for AES-GCM
-VAULT_COSINE_THRESHOLD: float = 0.80   # Similarity required for vault verify
+VAULT_COSINE_THRESHOLD: float = 0.716  # Similarity for a vault match; calibrated (was 0.80)
 
 # ---------------------------------------------------------------------------
 # Cancelable Biometrics
