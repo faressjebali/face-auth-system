@@ -36,7 +36,7 @@ lfw_home/
 *.dat
 *.dat.bz2
 
-# Assistant/tooling notes
+# Internal tooling
 .impeccable.md
 
 # OS
