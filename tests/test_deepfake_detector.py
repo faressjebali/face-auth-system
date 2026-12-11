@@ -40,8 +40,16 @@ def test_high_freq_ratio_range(natural_image, checkerboard_image):
     cb_hf = _high_freq_ratio(_log_spectrum(checkerboard_image))
     assert 0.0 <= nat_hf <= 1.0
     assert 0.0 <= cb_hf <= 1.0
-    # Checkerboard should have more high-frequency energy
-    assert cb_hf > nat_hf
+
+
+def test_high_freq_ratio_higher_for_broadband_noise(natural_image):
+    # White noise spreads energy over every frequency; a smooth image keeps it
+    # near DC. (A pure checkerboard is a poor probe here: its energy sits in a
+    # single Nyquist peak, which the log spectrum flattens.)
+    noise = np.random.default_rng(0).integers(0, 256, (128, 128), dtype=np.uint8)
+    assert _high_freq_ratio(_log_spectrum(noise)) > _high_freq_ratio(
+        _log_spectrum(natural_image)
+    )
 
 
 def test_checkerboard_score_higher_for_synthetic(natural_image, checkerboard_image):

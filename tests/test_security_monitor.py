@@ -122,3 +122,74 @@ def test_state_persisted_and_loaded(tmp_path):
     locked, remaining = m2.is_locked_out("alice")
     assert locked
     assert remaining > 0.0
+
+
+# ---------------------------------------------------------------------------
+# Lockout with the shipped configuration (5 failures -> 5-minute lock)
+# ---------------------------------------------------------------------------
+
+
+class _Clock:
+    def __init__(self, start: float = 1_000_000.0) -> None:
+        self.now = start
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    from face_auth import security_monitor
+
+    c = _Clock()
+    monkeypatch.setattr(security_monitor.time, "time", c)
+    return c
+
+
+def test_default_policy_locks_on_fifth_failure(clock):
+    from face_auth import config
+
+    mon = SecurityMonitor(state_file=None)
+    assert config.MAX_FAILED_ATTEMPTS == 5
+    for _ in range(4):
+        mon.record_failure("alice")
+        assert not mon.is_locked_out("alice")[0]
+    mon.record_failure("alice")
+    locked, remaining = mon.is_locked_out("alice")
+    assert locked
+    assert remaining == pytest.approx(config.LOCKOUT_DURATION_SEC)
+
+
+def test_lockout_expires_after_duration(clock):
+    from face_auth import config
+
+    mon = SecurityMonitor(state_file=None)
+    for _ in range(5):
+        mon.record_failure("alice")
+    clock.now += config.LOCKOUT_DURATION_SEC - 1
+    assert not mon.check("alice")[0]
+    clock.now += 2
+    assert mon.check("alice") == (True, "")
+
+
+def test_failure_counter_restarts_after_lockout(clock):
+    from face_auth import config
+
+    mon = SecurityMonitor(state_file=None)
+    for _ in range(5):
+        mon.record_failure("alice")
+    clock.now += config.LOCKOUT_DURATION_SEC + 1
+    for _ in range(4):
+        mon.record_failure("alice")
+    assert not mon.is_locked_out("alice")[0]
+
+
+def test_rate_limit_window_slides(clock):
+    from face_auth import config
+
+    mon = SecurityMonitor(state_file=None)
+    for _ in range(config.RATE_LIMIT_MAX_ATTEMPTS):
+        assert mon.check("alice")[0]
+    assert not mon.check("alice")[0]
+    clock.now += config.RATE_LIMIT_WINDOW_SEC + 1
+    assert mon.check("alice")[0]

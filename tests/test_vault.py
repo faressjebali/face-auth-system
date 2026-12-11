@@ -81,3 +81,62 @@ def test_list_users(vault, embedding):
     vault.store("bob", embedding, "pw")
     users = vault.list_users()
     assert len(users) == 2
+
+
+# ---------------------------------------------------------------------------
+# AES-256-GCM / PBKDF2 properties
+# ---------------------------------------------------------------------------
+
+
+def _vault_file(tmp_path):
+    files = list(tmp_path.glob("*.vault"))
+    assert len(files) == 1
+    return files[0]
+
+
+def test_tampered_ciphertext_is_rejected(vault, embedding, tmp_path):
+    vault.store("alice", embedding, "pw")
+    path = _vault_file(tmp_path)
+    data = bytearray(path.read_bytes())
+    data[-1] ^= 0x01  # flip one bit of the GCM tag/ciphertext
+    path.write_bytes(bytes(data))
+    assert vault.retrieve("alice", "pw") is None
+
+
+def test_fresh_salt_and_nonce_on_every_store(vault, embedding, tmp_path):
+    from face_auth import config
+
+    vault.store("alice", embedding, "pw")
+    first = _vault_file(tmp_path).read_bytes()
+    vault.store("alice", embedding, "pw")
+    second = _vault_file(tmp_path).read_bytes()
+
+    header = config.VAULT_SALT_SIZE + config.VAULT_NONCE_SIZE
+    assert first[: config.VAULT_SALT_SIZE] != second[: config.VAULT_SALT_SIZE]
+    assert first[config.VAULT_SALT_SIZE : header] != second[config.VAULT_SALT_SIZE : header]
+    assert first[header:] != second[header:]
+
+
+def test_embedding_is_not_stored_in_clear(vault, embedding, tmp_path):
+    vault.store("alice", embedding, "pw")
+    raw = _vault_file(tmp_path).read_bytes()
+    plain = embedding.astype(np.float32).tobytes()
+    assert plain not in raw
+    assert plain.hex().encode() not in raw
+    assert b"embedding" not in raw
+
+
+def test_file_name_does_not_reveal_user_id(vault, embedding, tmp_path):
+    vault.store("alice", embedding, "pw")
+    assert "alice" not in _vault_file(tmp_path).name
+
+
+def test_derived_key_depends_on_password_and_salt():
+    from face_auth.vault import _derive_key
+
+    salt_a, salt_b = b"\x00" * 16, b"\x01" * 16
+    key = _derive_key(b"pw", salt_a)
+    assert len(key) == 32  # AES-256
+    assert key == _derive_key(b"pw", salt_a)
+    assert key != _derive_key(b"other", salt_a)
+    assert key != _derive_key(b"pw", salt_b)

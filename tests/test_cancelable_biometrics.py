@@ -118,3 +118,46 @@ def test_revoke_clears_cache(cb, embedding):
 
 def test_revoke_nonexistent_token_silent(cb):
     cb.revoke("does_not_exist")  # must not raise
+
+
+# ---------------------------------------------------------------------------
+# BioHashing security properties
+# ---------------------------------------------------------------------------
+
+
+def _random_unit(seed: int) -> np.ndarray:
+    v = np.random.default_rng(seed).standard_normal(INPUT_DIM).astype(np.float32)
+    return v / np.linalg.norm(v)
+
+
+def test_same_token_reproducible_across_instances():
+    emb = _random_unit(10)
+    a = CancelableBiometrics(INPUT_DIM, OUTPUT_DIM).protect(emb, "user-token")
+    b = CancelableBiometrics(INPUT_DIM, OUTPUT_DIM).protect(emb, "user-token")
+    np.testing.assert_array_equal(a, b)
+
+
+def test_genuine_probe_still_matches_under_same_token(cb):
+    emb = _random_unit(11)
+    noisy = emb + 0.05 * _random_unit(12)
+    sim = cb.compare(cb.protect(emb, "tok"), cb.protect(noisy, "tok"))
+    assert sim > 0.9
+
+
+def test_revoked_template_is_uncorrelated_with_new_one(cb):
+    """Re-enrolling with a new token yields an unlinkable template (~50 % bits agree)."""
+    emb = _random_unit(13)
+    old = cb.protect(emb, "old-token")
+    sims = [cb.compare(old, cb.protect(emb, f"new-token-{i}")) for i in range(20)]
+    assert 0.4 < float(np.mean(sims)) < 0.6
+    assert max(sims) < 0.75
+
+
+def test_stolen_template_fails_against_reissued_token(cb):
+    """A template leaked under the old token does not match the re-enrolled one."""
+    emb = _random_unit(14)
+    leaked = cb.protect(emb, "old-token")
+    cb.revoke("old-token")
+    reissued = cb.protect(emb, "new-token")
+    genuine = cb.compare(reissued, cb.protect(emb + 0.05 * _random_unit(15), "new-token"))
+    assert cb.compare(leaked, reissued) < genuine - 0.2

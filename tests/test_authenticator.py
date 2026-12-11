@@ -86,3 +86,46 @@ def test_weights_normalised():
 def test_zero_weights_raises():
     with pytest.raises(ValueError):
         Authenticator(classical_weight=0.0, deep_weight=0.0)
+
+
+# ---------------------------------------------------------------------------
+# Fusion with the shipped configuration (0.4 classical / 0.6 deep, t = 0.6)
+# ---------------------------------------------------------------------------
+
+
+def test_default_weights_and_threshold():
+    a = Authenticator()
+    assert a.classical_weight == pytest.approx(0.4)
+    assert a.deep_weight == pytest.approx(0.6)
+    assert a.threshold == pytest.approx(0.6)
+
+
+@pytest.mark.parametrize(
+    ("classical", "deep", "expected"),
+    [
+        (0.5, 0.5, 0.5),
+        (1.0, 0.0, 0.4),
+        (0.0, 1.0, 0.6),
+        (0.25, 0.75, 0.55),
+    ],
+)
+def test_fused_score_is_weighted_mean(classical, deep, expected):
+    assert Authenticator().fuse_scores(classical, deep) == pytest.approx(expected)
+
+
+def test_score_exactly_at_threshold_is_granted():
+    # 0.4 * 0.6 + 0.6 * 0.6 = 0.6 -> ">=" means GRANTED
+    assert Authenticator().authenticate(0.6, 0.6).decision == "GRANTED"
+
+
+def test_score_just_below_threshold_is_denied():
+    assert Authenticator().authenticate(0.59, 0.59).decision == "DENIED"
+
+
+def test_classical_path_alone_cannot_grant():
+    assert Authenticator().authenticate(1.0, 0.0).decision == "DENIED"
+
+
+def test_matched_identity_defaults_to_unknown():
+    assert Authenticator().authenticate(1.0, 1.0).matched_identity == "unknown"
+    assert Authenticator().authenticate(1.0, 1.0, "bob").matched_identity == "bob"
