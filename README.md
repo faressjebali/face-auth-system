@@ -39,6 +39,7 @@ Verification is strictly 1:1. If the claimed user's vault entry cannot be decryp
 | **BioHashing** (cancelable template) | A secret token seeds a random orthonormal projection (512 → 256) followed by sign binarisation. The raw embedding is never stored. If a template leaks, re-enrolling with a new token gives an unlinkable template (about 50 % of bits agree, see tests). | `cancelable_biometrics.py` |
 | **AES-256-GCM vault** | Each template is encrypted with a fresh 16-byte salt and 12-byte nonce. GCM authentication rejects any tampered file. File names are SHA-256 hashes of user IDs. | `vault.py` |
 | **PBKDF2-HMAC-SHA256** | Derives the 256-bit key from the user's password (100,000 iterations). The password is never written to disk. | `vault.py` |
+| **Encrypted 1:N gallery** | The desktop app's embedding gallery is serialised without pickle and encrypted with AES-256-GCM under a random local 256-bit key. A legacy plaintext pickle is migrated once and then deleted. | `gallery.py` |
 | **Lockout + rate limit** | 5 consecutive failures lock the account for 5 minutes. At most 3 attempts per 30 s. The state survives restarts. | `security_monitor.py` |
 
 These defaults are pinned by `tests/test_security_config.py`, so weakening one by accident breaks CI.
@@ -130,5 +131,5 @@ benchmarks/lfw_pairs.py     reproducible benchmark on LFW
 - **The classical path is weak.** LBPH reaches 35.7 % EER on LFW. The CLI fuses Eigenfaces, which a pair protocol cannot measure (it needs several enrollment photos per person). LBPH is trained but not used in the CLI decision.
 - **The desktop app is a 1:N FaceNet login.** It has no password, token, vault, liveness or deepfake check. The full pipeline above is the CLI.
 - Enrolled face crops are kept unencrypted under `data/enrolled_faces/` to retrain Eigenfaces. They are git-ignored, but they are raw biometric data on disk.
-- **Known issue (fix in a follow-up pull request):** the 1:N gallery (`models/deep_gallery.pkl`) stores raw, unprotected embeddings in a plain pickle.
+- The 1:N gallery used by the desktop app is encrypted with a key stored on the same machine (`data/keys/gallery.key`). This protects the file if it is copied or leaked on its own, not against someone with access to the whole data directory.
 - The benchmark uses one photo per enrollment, web photos rather than webcam frames, and no dlib alignment. Real-use error rates will differ.
