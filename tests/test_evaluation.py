@@ -138,3 +138,22 @@ def test_evaluator_metrics_csv_written(perfect_data, tmp_path, monkeypatch):
     ev = Evaluator(labels=labels, scores=scores)
     ev.run()
     assert (tmp_path / "metrics.csv").exists()
+
+
+def test_auc_exact_for_perfectly_separable_scores():
+    # Many thresholds share FPR = 0 with different TPR; the area must still be 1.
+    rng = np.random.default_rng(0)
+    labels = np.array([1] * 10 + [0] * 10)
+    scores = np.r_[rng.uniform(0.62, 0.9, 10), rng.uniform(0.3, 0.6, 10)]
+    fpr, tpr, _ = compute_roc(labels, scores, n_thresholds=500)
+    assert compute_auc(fpr, tpr) == pytest.approx(1.0, abs=1e-6)
+
+
+def test_auc_matches_rank_statistic():
+    rng = np.random.default_rng(3)
+    labels = np.array([1] * 300 + [0] * 300)
+    scores = np.clip(np.r_[rng.normal(0.6, 0.15, 300), rng.normal(0.4, 0.15, 300)], 0, 1)
+    fpr, tpr, _ = compute_roc(labels, scores, n_thresholds=2001)
+    pos, neg = scores[labels == 1], scores[labels == 0]
+    rank_auc = (pos[:, None] > neg[None, :]).mean()
+    assert compute_auc(fpr, tpr) == pytest.approx(rank_auc, abs=5e-3)

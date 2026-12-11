@@ -101,7 +101,9 @@ def compute_eer(
 
 
 def compute_auc(fpr: np.ndarray, tpr: np.ndarray) -> float:
-    order = np.argsort(fpr)
+    # Sort by FPR, then TPR: points sharing an FPR must be visited in increasing
+    # TPR order, otherwise the trapezoid rule under-counts the vertical steps.
+    order = np.lexsort((tpr, fpr))
     return float(np.trapz(tpr[order], fpr[order]))
 
 
