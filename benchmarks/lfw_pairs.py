@@ -64,10 +64,10 @@ DEFAULT_CROP = (slice(70, 195), slice(78, 172))
 BENCH_TOKEN = "lfw-benchmark-token"
 
 
-def load_pairs(data_home: str | None) -> tuple[np.ndarray, np.ndarray]:
+def load_pairs(data_home: str | None, subset: str = "test") -> tuple[np.ndarray, np.ndarray]:
     """Return (pairs as BGR uint8 of shape (N, 2, 250, 250, 3), labels 1=same)."""
     lfw = fetch_lfw_pairs(
-        subset="test", color=True, resize=1.0, slice_=None, data_home=data_home
+        subset=subset, color=True, resize=1.0, slice_=None, data_home=data_home
     )
     pairs = lfw.pairs
     if pairs.max() <= 1.0:
@@ -133,10 +133,12 @@ def main() -> None:
                         choices=[config.FACENET_BACKEND, config.ARCFACE_BACKEND])
     parser.add_argument("--data-home", default=None, help="scikit-learn dataset cache")
     parser.add_argument("--limit", type=int, default=None, help="use only N pairs (debug)")
+    parser.add_argument("--subset", default="test", choices=["train", "test"],
+                        help="LFW View 1 split: 'train' (2,200 pairs) calibrates, 'test' reports")
     args = parser.parse_args()
 
     t0 = time.time()
-    pairs, labels = load_pairs(args.data_home)
+    pairs, labels = load_pairs(args.data_home, args.subset)
     if args.limit:
         idx = np.r_[0 : args.limit // 2, len(labels) - args.limit // 2 : len(labels)]
         pairs, labels = pairs[idx], labels[idx]
@@ -201,7 +203,8 @@ def main() -> None:
         "fused_biohash": config.AUTH_THRESHOLD,
     }
     result = {
-        "dataset": "LFW View 1 test split via sklearn.datasets.fetch_lfw_pairs(subset='test')",
+        "dataset": f"LFW View 1 {args.subset} split via "
+        f"sklearn.datasets.fetch_lfw_pairs(subset='{args.subset}')",
         "n_pairs": int(len(labels)),
         "n_same": int(labels.sum()),
         "n_different": int((labels == 0).sum()),
@@ -224,16 +227,22 @@ def main() -> None:
             "platform": platform.platform(terse=True),
         },
         "runtime_sec": round(time.time() - t0, 1),
-        "command": f"python benchmarks/lfw_pairs.py --backend {args.backend}",
+        "command": "python benchmarks/lfw_pairs.py "
+        f"--backend {args.backend} --subset {args.subset}",
     }
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    stem = f"lfw_pairs_{args.backend.lower()}" + (f"_limit{args.limit}" if args.limit else "")
+    stem = f"lfw_pairs_{args.backend.lower()}" + ("_train" if args.subset == "train" else "")
+    stem += f"_limit{args.limit}" if args.limit else ""
     (RESULTS_DIR / f"{stem}.json").write_text(json.dumps(result, indent=2) + "\n")
     header = "pair,same_person," + ",".join(scores)
     rows = np.column_stack([np.arange(len(labels)), labels, *scores.values()])
     np.savetxt(RESULTS_DIR / f"{stem}_scores.csv", rows, delimiter=",", header=header,
                comments="", fmt=["%d", "%d"] + ["%.6f"] * len(scores))
+    np.savetxt(RESULTS_DIR / f"{stem}_spoof_scores.csv",
+               np.column_stack([np.arange(n_images), fft_scores, live_scores]),
+               delimiter=",", header="image,fft_fake_score,lbp_live_score", comments="",
+               fmt=["%d", "%.6f", "%.6f"])
     roc_plot(labels, scores, RESULTS_DIR / f"{stem}_roc.png",
              f"LFW pairs (test, n={len(labels)}) - {args.backend}")
     print(json.dumps(result, indent=2))

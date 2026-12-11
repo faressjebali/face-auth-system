@@ -1,0 +1,44 @@
+{
+  "calibrated_on": "LFW View 1 train split (2200 pairs, 4400 photos)",
+  "backend": "Facenet",
+  "rules": {
+    "recognition": "lowest threshold with train FAR <= 0%",
+    "spoof": "flag at most 5% of genuine train photos"
+  },
+  "recognition": {
+    "deep": {
+      "threshold": 0.518,
+      "train": {
+        "far": 0.0009,
+        "frr": 0.1073
+      }
+    },
+    "deep_biohash": {
+      "threshold": 0.716,
+      "train": {
+        "far": 0.0009,
+        "frr": 0.3164
+      }
+    },
+    "fused_biohash": {
+      "threshold": 0.486,
+      "train": {
+        "far": 0.0009,
+        "frr": 0.3864
+      }
+    }
+  },
+  "spoof": {
+    "fft_artifact_threshold": 0.772,
+    "fft_train_false_alarm": 0.0473,
+    "lbp_liveness_threshold": 0.0189,
+    "lbp_train_false_reject": 0.048
+  },
+  "config": {
+    "DEEP_DISTANCE_THRESHOLD": 0.482,
+    "VAULT_COSINE_THRESHOLD": 0.716,
+    "AUTH_THRESHOLD": 0.486,
+    "FFT_ARTIFACT_THRESHOLD": 0.772,
+    "LBP_LIVENESS_THRESHOLD": 0.0189
+  }
+}
