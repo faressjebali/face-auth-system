@@ -14,6 +14,13 @@ def test_vault_crypto_parameters():
     assert config.VAULT_NONCE_SIZE == 12  # 96-bit nonce recommended for AES-GCM
 
 
-def test_decision_thresholds():
-    assert config.AUTH_THRESHOLD == 0.6
+def test_decision_thresholds_match_calibration():
+    """Thresholds must equal benchmarks/results/calibration_facenet.json."""
+    import json
+    from pathlib import Path
+
+    calib = Path(__file__).parents[1] / "benchmarks" / "results" / "calibration_facenet.json"
+    expected = json.loads(calib.read_text())["config"]
+    for name, value in expected.items():
+        assert getattr(config, name) == value, name
     assert config.CLASSICAL_WEIGHT + config.DEEP_WEIGHT == 1.0

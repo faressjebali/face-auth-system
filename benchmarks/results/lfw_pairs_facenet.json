@@ -13,60 +13,60 @@
       "auc_sklearn": 0.9881,
       "eer": 0.034,
       "eer_threshold": 0.35,
-      "operating_threshold": 0.6,
-      "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.222
+      "operating_threshold": 0.518,
+      "far_at_operating_threshold": 0.006,
+      "frr_at_operating_threshold": 0.118
     },
     "deep_biohash": {
       "auc": 0.9809,
       "auc_sklearn": 0.9809,
       "eer": 0.06,
       "eer_threshold": 0.623,
-      "operating_threshold": 0.8,
+      "operating_threshold": 0.716,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.758
+      "frr_at_operating_threshold": 0.278
     },
     "lbph": {
       "auc": 0.7063,
       "auc_sklearn": 0.7061,
       "eer": 0.357,
       "eer_threshold": 0.096,
-      "operating_threshold": 0.6,
+      "operating_threshold": 0.486,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 1.0
+      "frr_at_operating_threshold": 0.996
     },
     "fused": {
       "auc": 0.9843,
       "auc_sklearn": 0.9843,
       "eer": 0.044,
       "eer_threshold": 0.248,
-      "operating_threshold": 0.6,
+      "operating_threshold": 0.486,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.882
+      "frr_at_operating_threshold": 0.526
     },
     "fused_biohash": {
       "auc": 0.9634,
       "auc_sklearn": 0.9634,
       "eer": 0.099,
       "eer_threshold": 0.41,
-      "operating_threshold": 0.6,
-      "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.89
+      "operating_threshold": 0.486,
+      "far_at_operating_threshold": 0.004,
+      "frr_at_operating_threshold": 0.378
     }
   },
   "bona_fide_checks": {
     "n_real_images": 2000,
-    "fft_deepfake_false_alarm_rate": 1.0,
-    "lbp_liveness_false_reject_rate": 1.0,
-    "fft_threshold": 0.55,
+    "fft_deepfake_false_alarm_rate": 0.041,
+    "lbp_liveness_false_reject_rate": 0.0405,
+    "fft_threshold": 0.772,
     "fft_score_median": 0.7311,
-    "lbp_threshold": 0.55,
+    "lbp_threshold": 0.0189,
     "lbp_score_median": 0.0254
   },
   "environment": {
     "python": "3.12.10",
     "platform": "Windows-11"
   },
-  "runtime_sec": 690.6,
-  "command": "python benchmarks/lfw_pairs.py --backend Facenet"
+  "runtime_sec": 1603.1,
+  "command": "python benchmarks/lfw_pairs.py --backend Facenet --subset test"
 }

@@ -13,60 +13,60 @@
       "auc_sklearn": 0.9833,
       "eer": 0.064,
       "eer_threshold": 0.229,
-      "operating_threshold": 0.6,
+      "operating_threshold": 0.518,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.69
+      "frr_at_operating_threshold": 0.474
     },
     "deep_biohash": {
       "auc": 0.9612,
       "auc_sklearn": 0.9612,
       "eer": 0.094,
       "eer_threshold": 0.583,
-      "operating_threshold": 0.8,
+      "operating_threshold": 0.716,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.968
+      "frr_at_operating_threshold": 0.7
     },
     "lbph": {
       "auc": 0.7063,
       "auc_sklearn": 0.7061,
       "eer": 0.357,
       "eer_threshold": 0.096,
-      "operating_threshold": 0.6,
+      "operating_threshold": 0.486,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 1.0
+      "frr_at_operating_threshold": 0.996
     },
     "fused": {
       "auc": 0.973,
       "auc_sklearn": 0.9731,
       "eer": 0.074,
       "eer_threshold": 0.164,
-      "operating_threshold": 0.6,
+      "operating_threshold": 0.486,
       "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.972
+      "frr_at_operating_threshold": 0.836
     },
     "fused_biohash": {
       "auc": 0.9268,
       "auc_sklearn": 0.9268,
       "eer": 0.146,
       "eer_threshold": 0.386,
-      "operating_threshold": 0.6,
-      "far_at_operating_threshold": 0.0,
-      "frr_at_operating_threshold": 0.958
+      "operating_threshold": 0.486,
+      "far_at_operating_threshold": 0.002,
+      "frr_at_operating_threshold": 0.616
     }
   },
   "bona_fide_checks": {
     "n_real_images": 2000,
-    "fft_deepfake_false_alarm_rate": 1.0,
-    "lbp_liveness_false_reject_rate": 1.0,
-    "fft_threshold": 0.55,
+    "fft_deepfake_false_alarm_rate": 0.041,
+    "lbp_liveness_false_reject_rate": 0.0405,
+    "fft_threshold": 0.772,
     "fft_score_median": 0.7311,
-    "lbp_threshold": 0.55,
+    "lbp_threshold": 0.0189,
     "lbp_score_median": 0.0254
   },
   "environment": {
     "python": "3.12.10",
     "platform": "Windows-11"
   },
-  "runtime_sec": 464.3,
-  "command": "python benchmarks/lfw_pairs.py --backend ArcFace"
+  "runtime_sec": 1435.5,
+  "command": "python benchmarks/lfw_pairs.py --backend ArcFace --subset test"
 }

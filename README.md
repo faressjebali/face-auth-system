@@ -25,7 +25,7 @@ flowchart TD
     BH --> V[Vault: AES-256-GCM decrypt<br/>with password, compare]
     CL --> FU[Score fusion<br/>0.4 classical + 0.6 deep]
     V --> FU
-    FU --> T{score >= 0.6}
+    FU --> T{score >= 0.486}
     T -- yes --> G[GRANTED]
     T -- no --> D
 ```
@@ -47,30 +47,34 @@ These defaults are pinned by `tests/test_security_config.py`, so weakening one b
 
 Benchmark on the public **LFW** pairs protocol: the View 1 test split from `sklearn.datasets.fetch_lfw_pairs`, with 1,000 pairs (500 same person, 500 different people). Every score is computed by the project's own code, with one enrollment photo per pair (see [`benchmarks/lfw_pairs.py`](benchmarks/lfw_pairs.py)).
 
-| Score (FaceNet backend) | AUC | EER | FAR / FRR at the shipped threshold |
+Thresholds were **calibrated on the separate LFW train split** (2,200 pairs, [`benchmarks/calibrate.py`](benchmarks/calibrate.py)): recognition thresholds at ≤ 0.1 % false accepts on train impostors, spoof heuristics at ≤ 5 % false alarms on genuine train photos. The table reports the **test split**, which played no part in that choice.
+
+| Score (FaceNet backend) | AUC | EER | FAR / FRR at the calibrated threshold |
 |---|---|---|---|
-| Deep: FaceNet cosine similarity | 0.988 | 3.4 % | 0.0 % / 22.2 % (sim ≥ 0.60) |
-| Deep after BioHashing (what the vault compares) | 0.981 | 6.0 % | 0.0 % / 75.8 % (sim ≥ 0.80) |
-| Classical: LBPH | 0.706 | 35.7 % | 0.0 % / 100 % (score ≥ 0.60) |
-| Fusion 0.4 LBPH + 0.6 FaceNet | 0.984 | 4.4 % | 0.0 % / 88.2 % (score ≥ 0.60) |
-| Fusion 0.4 LBPH + 0.6 BioHashed FaceNet | 0.963 | 9.9 % | 0.0 % / 89.0 % (score ≥ 0.60) |
+| Deep: FaceNet cosine similarity (desktop app login) | 0.988 | 3.4 % | 0.6 % / 11.8 % (sim ≥ 0.518) |
+| Deep after BioHashing (what the vault compares) | 0.981 | 6.0 % | 0.0 % / 27.8 % (sim ≥ 0.716) |
+| Classical: LBPH | 0.706 | 35.7 % | not used alone |
+| Fusion 0.4 LBPH + 0.6 FaceNet | 0.984 | 4.4 % | 0.0 % / 52.6 % (score ≥ 0.486) |
+| **Fusion 0.4 LBPH + 0.6 BioHashed FaceNet** (closest to the CLI decision) | 0.963 | 9.9 % | **0.4 % / 37.8 %** (score ≥ 0.486) |
 
-With the **ArcFace** backend (512-D), on the same pairs: deep cosine AUC 0.983 / EER 6.4 %, after BioHashing AUC 0.961 / EER 9.4 %, LBPH + ArcFace fusion AUC 0.973 / EER 7.4 %. FAR stays at 0 % at the shipped thresholds, and FRR ranges from 69 % to 97 %. On these low-resolution web crops, FaceNet does better than ArcFace. Full numbers: [`facenet`](benchmarks/results/lfw_pairs_facenet.json), [`arcface`](benchmarks/results/lfw_pairs_arcface.json).
+With the **ArcFace** backend (512-D), on the same pairs: deep cosine AUC 0.983 / EER 6.4 %, after BioHashing AUC 0.961 / EER 9.4 %, LBPH + ArcFace fusion AUC 0.973 / EER 7.4 %. On these low-resolution web crops, FaceNet does better than ArcFace, and the thresholds are calibrated for FaceNet. Full numbers: [`facenet`](benchmarks/results/lfw_pairs_facenet.json), [`arcface`](benchmarks/results/lfw_pairs_arcface.json), [`calibration`](benchmarks/results/calibration_facenet.json).
 
-| Spoof checks on the 2,000 genuine LFW photos | Rejected as attack |
-|---|---|
-| Deepfake (FFT spectrum, threshold 0.55, median score 0.73) | 100 % |
-| Liveness (LBP texture, threshold 0.55, median score 0.03) | 100 % |
+| Spoof checks on the 2,000 genuine LFW test photos | Flagged as attack | Before calibration |
+|---|---|---|
+| Deepfake (FFT spectrum, threshold 0.772) | 4.1 % | 100 % (threshold 0.55) |
+| Liveness (LBP texture, threshold 0.0189) | 4.05 % | 100 % (threshold 0.55) |
 
-**How to read this.** The deep embeddings separate identities well (AUC 0.988). BioHashing costs about 3 EER points, which is the usual price of a revocable template. The **shipped thresholds are badly calibrated**: they never let an impostor through on this set, but they reject most genuine pairs. A typical genuine pair scores about 0.14 on LBPH and 0.72 on FaceNet (medians), so the fused score lands near 0.49, below 0.6. The two spoof heuristics flag every real photo at their default thresholds. Changing these thresholds is a security decision, so it is left for a separate change. LFW has no spoof or deepfake samples, so **no attack-detection rate is claimed**.
+**How to read this.** The deep embeddings separate identities well (AUC 0.988). BioHashing costs about 3 EER points, which is the usual price of a revocable template. The thresholds lean towards security: they accept fewer than 1 % of impostors and reject about a third of genuine attempts, against 89 % before calibration. Multi-photo enrollment (the CLI webcam mode takes 10) is not measured here. LFW has no spoof or deepfake samples, so these thresholds only fix the false-alarm rate on genuine photos: **no attack-detection rate is claimed**.
 
 <p align="center"><img src="benchmarks/results/lfw_pairs_facenet_roc.png" width="420" alt="ROC curves on LFW pairs"></p>
 
-Reproduce (downloads LFW through scikit-learn and the FaceNet weights, 88 MB; about 12 min on a laptop CPU):
+Reproduce (downloads LFW through scikit-learn and the FaceNet weights, 88 MB; about 12 min per 1,000 pairs on a laptop CPU):
 
 ```bash
 pip install -r requirements.txt
-python benchmarks/lfw_pairs.py --backend Facenet   # writes benchmarks/results/*.json, *_scores.csv, *_roc.png
+python benchmarks/lfw_pairs.py --backend Facenet --subset train   # calibration scores
+python benchmarks/calibrate.py                                     # -> results/calibration_facenet.json
+python benchmarks/lfw_pairs.py --backend Facenet                   # test split -> results/*.json, *.csv, *_roc.png
 ```
 
 Measured on Windows 11, Python 3.12, CPU only, without dlib (Haar detection found a face in 99.25 % of the images; the default crop is used otherwise). Per-pair scores are in `benchmarks/results/lfw_pairs_facenet_scores.csv`.
@@ -120,13 +124,14 @@ src/face_auth/
   evaluation.py             FAR / FRR / ROC / EER
 tests/                      pytest suite (DeepFace and dlib replaced by fakes)
 benchmarks/lfw_pairs.py     reproducible benchmark on LFW
+benchmarks/calibrate.py     threshold calibration on the LFW train split
 ```
 
 ## Limitations
 
-- **Thresholds are not calibrated** (see Results). On LFW, the fused decision rejects about 9 in 10 genuine pairs at 0.6. Its EER thresholds (0.25 to 0.41) are a starting point for calibration, ideally on webcam data close to real use.
-- **Deepfake detection is a simple FFT heuristic** (high-frequency ratio, Nyquist "checkerboard" energy, spectral flatness), not a trained detector. It has not been evaluated on any deepfake dataset, and it flags every genuine LFW photo at its default threshold.
-- **Liveness is a texture-variance heuristic.** The LBP check has no trained classifier unless one is loaded. The blink (EAR) detector is implemented and tested, but neither the CLI nor the GUI uses it yet.
+- **Thresholds are calibrated on LFW web photos** with one enrollment photo per person. Recalibrate them on webcam captures close to real use before relying on them (`benchmarks/calibrate.py` works with any score file of the same shape).
+- **Deepfake detection is a simple FFT heuristic** (high-frequency ratio, Nyquist "checkerboard" energy, spectral flatness), not a trained detector. Its threshold only sets about 5 % false alarms on genuine photos. Whether it catches real deepfakes has not been measured.
+- **Liveness is a texture-variance heuristic.** The LBP check has no trained classifier unless one is loaded, and its calibrated threshold says nothing about printed or screen attacks. The blink (EAR) detector is implemented and tested, but neither the CLI nor the GUI uses it yet.
 - **The classical path is weak.** LBPH reaches 35.7 % EER on LFW. The CLI fuses Eigenfaces, which a pair protocol cannot measure (it needs several enrollment photos per person). LBPH is trained but not used in the CLI decision.
 - **The desktop app is a 1:N FaceNet login.** It has no password, token, vault, liveness or deepfake check. The full pipeline above is the CLI.
 - **Known issue (fix in a follow-up pull request):** with 512-D embeddings (ArcFace), `auth` can accept an enrolled user claiming another identity, because a 1:N gallery match and the Eigenfaces neighbour are not tied to the claimed user, and a wrong password only zeroes the vault score.
