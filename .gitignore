@@ -1,48 +1,42 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
-
-# Virtual environments
-venv/
+*.egg-info/
+build/
+dist/
 .venv/
+venv/
 env/
 
-# Tests
+# Tooling caches
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
-# Compiled models & biometric data
-models/*.pkl
-models/*.yml
-models/*.h5
-models/*.pt
+# ---------------------------------------------------------------------------
+# Biometric and secret runtime data: never commit
+# ---------------------------------------------------------------------------
+data/
+models/
+*.vault
+*.pkl
+security_state.json
+users.json
+consent.json
+*.log
+*.jsonl
 
-# User & personal data
-data/users.json
-data/keys/
-data/vault/
-data/consent.json
+# Local evaluation outputs (curated results live in benchmarks/results/)
+evaluation/
 
-# Logs
-data/logs/*.log
-data/logs/*.json
+# Datasets and downloaded model weights
+scikit_learn_data/
+lfw_home/
+*.dat
+*.dat.bz2
 
-# Enrolled face images (biometric)
-data/enrolled_faces/*
-!data/enrolled_faces/.gitkeep
-
-# Dlib landmark model (large binary, download separately)
-shape_predictor_68_face_landmarks.dat
-
-# Evaluation outputs
-evaluation/*.png
-evaluation/*.csv
-
-# Internal / tooling
+# Assistant/tooling notes
 .impeccable.md
 
 # OS
