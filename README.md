@@ -130,6 +130,6 @@ benchmarks/lfw_pairs.py     reproducible benchmark on LFW
 - **The classical path is weak.** LBPH reaches 35.7 % EER on LFW. The CLI fuses Eigenfaces, which a pair protocol cannot measure (it needs several enrollment photos per person). LBPH is trained but not used in the CLI decision.
 - **The desktop app is a 1:N FaceNet login.** It has no password, token, vault, liveness or deepfake check. The full pipeline above is the CLI.
 - **Known issue (fix in a follow-up pull request):** with 512-D embeddings (ArcFace), `auth` can accept an enrolled user claiming another identity, because a 1:N gallery match and the Eigenfaces neighbour are not tied to the claimed user, and a wrong password only zeroes the vault score.
-- **Known issue (fix in a follow-up pull request):** the 1:N gallery (`models/deep_gallery.pkl`) stores raw, unprotected embeddings in a plain pickle.
 - Enrolled face crops are kept unencrypted under `data/enrolled_faces/` to retrain Eigenfaces. They are git-ignored, but they are raw biometric data on disk.
+- **Known issue (fix in a follow-up pull request):** the 1:N gallery (`models/deep_gallery.pkl`) stores raw, unprotected embeddings in a plain pickle.
 - The benchmark uses one photo per enrollment, web photos rather than webcam frames, and no dlib alignment. Real-use error rates will differ.
