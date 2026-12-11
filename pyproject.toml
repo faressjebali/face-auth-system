@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "face-auth"
+version = "1.0.0"
+description = "Face authentication: Eigenfaces/LBPH + FaceNet/ArcFace, liveness and deepfake checks, BioHashing templates, AES-256-GCM vault."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+authors = [{ name = "Fares Jebali" }]
+# OpenCV is deliberately not listed here: the desktop install needs
+# opencv-contrib-python (GUI windows) while CI uses the headless build, and the
+# two wheels conflict. Exact pins live in requirements.txt / requirements-dev.txt.
+dependencies = [
+    "numpy>=1.26,<2",
+    "scipy>=1.13",
+    "scikit-learn>=1.4",
+    "cryptography>=42",
+    "matplotlib>=3.8",
+    "Pillow>=10",
+]
+
+[project.optional-dependencies]
+full = [
+    "opencv-contrib-python>=4.9,<5",
+    "dlib>=19.24",
+    "deepface>=0.0.91",
+    "tensorflow>=2.16,<2.17",
+    "tf-keras>=2.16,<2.17",
+]
+dev = [
+    "opencv-contrib-python-headless>=4.9,<5",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+face-auth = "face_auth.main:main"
+face-auth-gui = "face_auth.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["face_auth"]

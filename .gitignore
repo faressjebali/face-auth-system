@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Biometric and secret runtime data: never commit
+# ---------------------------------------------------------------------------
+data/
+models/
+*.vault
+*.pkl
+security_state.json
+users.json
+consent.json
+*.log
+*.jsonl
+
+# Local evaluation outputs (curated results live in benchmarks/results/)
+evaluation/
+
+# Datasets and downloaded model weights
+scikit_learn_data/
+lfw_home/
+*.dat
+*.dat.bz2
+
+# Internal tooling
+.impeccable.md
+
+# OS
+.DS_Store
+Thumbs.db

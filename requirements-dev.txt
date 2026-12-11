@@ -1,0 +1,11 @@
+# Lightweight install for tests and lint (no TensorFlow, DeepFace or dlib needed).
+opencv-contrib-python-headless==4.9.0.80
+numpy==1.26.4
+scipy==1.13.0
+scikit-learn==1.4.2
+cryptography==42.0.5
+matplotlib==3.8.4
+Pillow==10.3.0
+pytest==9.2.0
+ruff==0.17.7
+-e .
