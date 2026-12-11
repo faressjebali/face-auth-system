@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from vault import EmbeddingVault
+from face_auth.vault import EmbeddingVault
 
 
 @pytest.fixture

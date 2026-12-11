@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Dict, Optional
 
-import config
+from . import config
 
 _USERS_FILE = config.DATA_DIR / "users.json"
 

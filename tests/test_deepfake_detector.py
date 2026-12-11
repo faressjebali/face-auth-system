@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from deepfake_detector import (
+from face_auth.deepfake_detector import (
     DeepfakeDetector,
     _checkerboard_score,
     _high_freq_ratio,

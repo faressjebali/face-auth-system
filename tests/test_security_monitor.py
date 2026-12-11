@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from security_monitor import SecurityMonitor
+from face_auth.security_monitor import SecurityMonitor
 
 
 @pytest.fixture

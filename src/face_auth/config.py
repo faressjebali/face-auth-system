@@ -5,12 +5,19 @@ All hardcoded values, paths, thresholds, and tunable parameters are defined
 here so that every module imports from a single source of truth.
 """
 
+import os
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-PROJECT_ROOT: Path = Path(__file__).parent.resolve()
+# Runtime data (vault, logs, models, enrolled crops) lives under PROJECT_ROOT.
+# Defaults to the repository root (src/face_auth/../..); override with the
+# FACE_AUTH_HOME environment variable.
+PACKAGE_DIR: Path = Path(__file__).parent.resolve()
+PROJECT_ROOT: Path = Path(
+    os.environ.get("FACE_AUTH_HOME", PACKAGE_DIR.parents[1])
+).resolve()
 DATA_DIR: Path = PROJECT_ROOT / "data"
 ENROLLED_FACES_DIR: Path = DATA_DIR / "enrolled_faces"
 LOGS_DIR: Path = DATA_DIR / "logs"

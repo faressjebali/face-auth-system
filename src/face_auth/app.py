@@ -9,7 +9,7 @@ Four screens:
 
 Usage
 -----
-  python app.py
+  face-auth-gui        (or: python -m face_auth.app)
 """
 
 import math
@@ -20,15 +20,14 @@ from tkinter import messagebox
 from typing import Optional
 
 import cv2
-import dlib
 import numpy as np
 from PIL import Image, ImageTk
 
-import config
-from deep_model import DeepFaceModel, cosine_similarity
-from enrollment import _load_gallery, _save_gallery
-from lighting import normalize_lighting
-from user_store import UserStore
+from . import config
+from .deep_model import DeepFaceModel, cosine_similarity
+from .enrollment import _load_gallery, _save_gallery
+from .lighting import normalize_lighting
+from .user_store import UserStore
 
 # ---------------------------------------------------------------------------
 # Design tokens — deep-space + electric cyan + plasma violet
@@ -92,7 +91,17 @@ def _detect_faces_haar(gray: np.ndarray):
     return _HAAR.detectMultiScale(gray, 1.1, 5, minSize=(60, 60))
 
 
-_HOG = dlib.get_frontal_face_detector()
+_HOG = None
+
+
+def _hog_detector():
+    """Lazily build the dlib HOG detector (dlib is an optional heavy dependency)."""
+    global _HOG
+    if _HOG is None:
+        import dlib
+
+        _HOG = dlib.get_frontal_face_detector()
+    return _HOG
 
 
 # ---------------------------------------------------------------------------
@@ -1001,7 +1010,7 @@ def _crop_face(frame: np.ndarray) -> Optional[np.ndarray]:
 
 def _crop_face_hog(frame: np.ndarray) -> Optional[np.ndarray]:
     rgb   = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    rects = _HOG(rgb, 1)
+    rects = _hog_detector()(rgb, 1)
     if not rects:
         return None
     rect  = max(rects, key=lambda r: r.width() * r.height())
@@ -1036,6 +1045,11 @@ def _hex_to_bgr(hex_col: str) -> tuple:
 # Entry point
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
+def main() -> None:
+    """Launch the desktop application."""
     app = FaceAuthApp()
     app.mainloop()
+
+
+if __name__ == "__main__":
+    main()

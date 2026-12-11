@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from cancelable_biometrics import CancelableBiometrics, _orthogonal_matrix, _seed_from_token
+from face_auth.cancelable_biometrics import CancelableBiometrics, _orthogonal_matrix, _seed_from_token
 
 
 INPUT_DIM = 512

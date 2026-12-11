@@ -14,8 +14,8 @@ import cv2
 import dlib
 import numpy as np
 
-import config
-from lighting import normalize_lighting
+from . import config
+from .lighting import normalize_lighting
 
 logger = logging.getLogger(__name__)
 

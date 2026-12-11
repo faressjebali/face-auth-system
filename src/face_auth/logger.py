@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-import config
+from . import config
 
 # Module-level stdlib logger for internal diagnostics
 _internal = logging.getLogger(__name__)

@@ -2,7 +2,7 @@
 
 import pytest
 
-from authenticator import AuthResult, Authenticator
+from face_auth.authenticator import AuthResult, Authenticator
 
 
 @pytest.fixture

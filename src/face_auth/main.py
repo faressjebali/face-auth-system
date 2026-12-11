@@ -13,27 +13,27 @@ eval    — run performance evaluation against labelled log data
 Quick start
 -----------
   # Enroll from image files
-  python main.py enroll --user alice --images face1.jpg face2.jpg \\
+  face-auth enroll --user alice --images face1.jpg face2.jpg \\
                         --password SECRET --token MYTOKEN
 
   # Enroll interactively from webcam
-  python main.py enroll --user alice --camera --password SECRET --token MYTOKEN
+  face-auth enroll --user alice --camera --password SECRET --token MYTOKEN
 
   # Authenticate from an image file
-  python main.py auth --user alice --image probe.jpg \\
+  face-auth auth --user alice --image probe.jpg \\
                       --password SECRET --token MYTOKEN --liveness --deepfake
 
   # Authenticate from webcam snapshot
-  python main.py auth --user alice --camera --password SECRET --token MYTOKEN
+  face-auth auth --user alice --camera --password SECRET --token MYTOKEN
 
   # List enrolled users
-  python main.py list
+  face-auth list
 
   # Retrain classical models
-  python main.py train
+  face-auth train
 
   # Evaluate system performance
-  python main.py eval
+  face-auth eval
 """
 
 import argparse
@@ -42,7 +42,7 @@ import sys
 
 import cv2
 
-import config
+from . import config
 
 logging.basicConfig(
     level=logging.INFO,
@@ -57,17 +57,17 @@ logger = logging.getLogger("main")
 # ---------------------------------------------------------------------------
 
 def _imports() -> dict:
-    from authenticator import Authenticator
-    from cancelable_biometrics import CancelableBiometrics
-    from classical_model import EigenfacesModel
-    from deep_model import DeepFaceModel
-    from deepfake_detector import DeepfakeDetector
-    from enrollment import EnrollmentManager, _load_gallery
-    from liveness import LBPLivenessDetector, check_liveness_single_frame
-    from logger import log_auth_event, log_security_alert
-    from preprocessing import preprocess_image
-    from security_monitor import SecurityMonitor
-    from vault import EmbeddingVault
+    from .authenticator import Authenticator
+    from .cancelable_biometrics import CancelableBiometrics
+    from .classical_model import EigenfacesModel
+    from .deep_model import DeepFaceModel
+    from .deepfake_detector import DeepfakeDetector
+    from .enrollment import EnrollmentManager, _load_gallery
+    from .liveness import LBPLivenessDetector, check_liveness_single_frame
+    from .logger import log_auth_event, log_security_alert
+    from .preprocessing import preprocess_image
+    from .security_monitor import SecurityMonitor
+    from .vault import EmbeddingVault
     return locals()
 
 
@@ -271,7 +271,7 @@ def cmd_train(_args) -> int:
 
 
 def cmd_eval(_args) -> int:
-    from evaluation import Evaluator
+    from .evaluation import Evaluator
     ev = Evaluator()
     if not ev.load_from_logs(days=90):
         print("[WARN] Not enough labelled log data for evaluation.")

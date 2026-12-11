@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
-import config
+from . import config
 
 logger = logging.getLogger(__name__)
 

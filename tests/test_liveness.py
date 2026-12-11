@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from liveness import (
+from face_auth.liveness import (
     BlinkLivenessDetector,
     LBPLivenessDetector,
     check_liveness_single_frame,

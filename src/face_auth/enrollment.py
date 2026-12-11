@@ -25,11 +25,11 @@ from typing import Dict, List, Optional, Tuple
 import cv2
 import numpy as np
 
-import config
-from cancelable_biometrics import CancelableBiometrics
-from classical_model import EigenfacesModel, LBPHModel
-from deep_model import DeepFaceModel
-from vault import EmbeddingVault
+from . import config
+from .cancelable_biometrics import CancelableBiometrics
+from .classical_model import EigenfacesModel, LBPHModel
+from .deep_model import DeepFaceModel
+from .vault import EmbeddingVault
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +111,7 @@ class EnrollmentManager:
         embeddings: List[np.ndarray] = []
         face_crops: List[np.ndarray] = []
 
-        from preprocessing import preprocess_image  # lazy — dlib optional
+        from .preprocessing import preprocess_image  # lazy — dlib optional
         for path in image_paths:
             img = cv2.imread(str(path))
             if img is None:
@@ -194,7 +194,7 @@ class EnrollmentManager:
         )
 
         try:
-            from preprocessing import preprocess_image  # lazy — dlib optional
+            from .preprocessing import preprocess_image  # lazy — dlib optional
             while len(frames) < n_captures:
                 ret, frame = cap.read()
                 if not ret:

@@ -21,8 +21,8 @@ from typing import Dict, Optional, Tuple
 
 import numpy as np
 
-import config
-from logger import read_logs
+from . import config
+from .logger import read_logs
 
 logger = logging.getLogger(__name__)
 

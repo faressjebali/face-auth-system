@@ -20,7 +20,7 @@ from typing import Tuple
 import cv2
 import numpy as np
 
-import config
+from . import config
 
 logger = logging.getLogger(__name__)
 

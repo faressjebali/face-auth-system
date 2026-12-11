@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from evaluation import (
+from face_auth.evaluation import (
     Evaluator,
     compute_auc,
     compute_eer,
@@ -108,7 +108,7 @@ def test_auc_range(random_data):
 # ---------------------------------------------------------------------------
 
 def test_evaluator_run_produces_metrics(perfect_data, tmp_path, monkeypatch):
-    import config as cfg
+    from face_auth import config as cfg
     monkeypatch.setattr(cfg, "EVALUATION_OUTPUT_DIR", tmp_path)
     monkeypatch.setattr(cfg, "ROC_PLOT_PATH", tmp_path / "roc.png")
     monkeypatch.setattr(cfg, "FAR_FRR_PLOT_PATH", tmp_path / "far_frr.png")
@@ -129,7 +129,7 @@ def test_evaluator_no_data_returns_none():
 
 
 def test_evaluator_metrics_csv_written(perfect_data, tmp_path, monkeypatch):
-    import config as cfg
+    from face_auth import config as cfg
     monkeypatch.setattr(cfg, "EVALUATION_OUTPUT_DIR", tmp_path)
     monkeypatch.setattr(cfg, "ROC_PLOT_PATH", tmp_path / "roc.png")
     monkeypatch.setattr(cfg, "FAR_FRR_PLOT_PATH", tmp_path / "far_frr.png")

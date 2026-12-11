@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-import config
+from . import config
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +117,7 @@ class EmbeddingVault:
         stored = self.retrieve(user_id, password)
         if stored is None:
             return False, 0.0
-        from deep_model import cosine_similarity
+        from .deep_model import cosine_similarity
         sim = cosine_similarity(probe.flatten(), stored.flatten())
         return sim >= config.VAULT_COSINE_THRESHOLD, float(sim)
 

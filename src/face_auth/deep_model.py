@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy.spatial.distance import cosine as cosine_distance
 
-import config
+from . import config
 
 logger = logging.getLogger(__name__)
 
