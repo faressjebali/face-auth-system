@@ -30,7 +30,7 @@ flowchart TD
     T -- no --> D
 ```
 
-Liveness and deepfake checks are enabled with `--liveness` and `--deepfake`. Every decision is written to a JSON-lines audit log, where the user ID is pseudonymised (SHA-256).
+Verification is strictly 1:1. If the claimed user's vault entry cannot be decrypted (unknown user or wrong password), the claim is rejected and counts toward lockout. The Eigenfaces score counts only when its nearest neighbour is the claimed user (`verification.py`). Liveness and deepfake checks are enabled with `--liveness` and `--deepfake`. Every decision is written to a JSON-lines audit log, where the user ID is pseudonymised (SHA-256).
 
 ## Security design
 
@@ -129,7 +129,6 @@ benchmarks/lfw_pairs.py     reproducible benchmark on LFW
 - **Liveness is a texture-variance heuristic.** The LBP check has no trained classifier unless one is loaded. The blink (EAR) detector is implemented and tested, but neither the CLI nor the GUI uses it yet.
 - **The classical path is weak.** LBPH reaches 35.7 % EER on LFW. The CLI fuses Eigenfaces, which a pair protocol cannot measure (it needs several enrollment photos per person). LBPH is trained but not used in the CLI decision.
 - **The desktop app is a 1:N FaceNet login.** It has no password, token, vault, liveness or deepfake check. The full pipeline above is the CLI.
-- **Known issue (fix in a follow-up pull request):** with 512-D embeddings (ArcFace), `auth` can accept an enrolled user claiming another identity, because a 1:N gallery match and the Eigenfaces neighbour are not tied to the claimed user, and a wrong password only zeroes the vault score.
 - Enrolled face crops are kept unencrypted under `data/enrolled_faces/` to retrain Eigenfaces. They are git-ignored, but they are raw biometric data on disk.
 - **Known issue (fix in a follow-up pull request):** the 1:N gallery (`models/deep_gallery.pkl`) stores raw, unprotected embeddings in a plain pickle.
 - The benchmark uses one photo per enrollment, web photos rather than webcam frames, and no dlib alignment. Real-use error rates will differ.
