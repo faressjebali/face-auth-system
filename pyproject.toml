@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Face authentication: Eigenfaces/LBPH + FaceNet/ArcFace, liveness and deepfake checks, BioHashing templates, AES-256-GCM vault."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
 authors = [{ name = "Fares Jebali" }]
 # OpenCV is deliberately not listed here: the desktop install needs
 # opencv-contrib-python (GUI windows) while CI uses the headless build, and the
