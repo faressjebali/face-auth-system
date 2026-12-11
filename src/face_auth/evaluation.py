@@ -22,6 +22,9 @@ import numpy as np
 from . import config
 from .logger import read_logs
 
+# numpy 2.0 renamed trapz to trapezoid and removed trapz; 1.26 only has trapz.
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 logger = logging.getLogger(__name__)
 
 
@@ -104,7 +107,7 @@ def compute_auc(fpr: np.ndarray, tpr: np.ndarray) -> float:
     # Sort by FPR, then TPR: points sharing an FPR must be visited in increasing
     # TPR order, otherwise the trapezoid rule under-counts the vertical steps.
     order = np.lexsort((tpr, fpr))
-    return float(np.trapz(tpr[order], fpr[order]))
+    return float(_trapezoid(tpr[order], fpr[order]))
 
 
 # ---------------------------------------------------------------------------
