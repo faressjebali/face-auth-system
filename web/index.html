@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NEXUS AUTH — Biometric Access Control</title>
+  <title>Face Auth — Biometric Access Control</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,12 +30,12 @@
 
         <div class="sys-label">
           <div class="label-rule"></div>
-          <span class="label-text">NEXUS Security Protocol</span>
+          <span class="label-text">Face Auth Security Protocol</span>
           <div class="label-rule rev"></div>
         </div>
 
         <h1 class="wordmark">
-          NEXUS
+          FACE
           <span class="wordmark-sub">AUTH</span>
         </h1>
 
@@ -102,7 +102,7 @@
           <div class="hud-corner br"></div>
 
           <div class="hud-data tl">
-            <div><span class="hud-key">SYS </span>NEXUS.AUTH.WEB</div>
+            <div><span class="hud-key">SYS </span>FACE.AUTH.WEB</div>
             <div><span class="hud-key">LIB </span>FACE-API.JS</div>
             <div><span class="hud-key">DET </span>TINY FACE DETECTOR</div>
           </div>
@@ -326,10 +326,6 @@
             <label class="field-label">LAST NAME</label>
             <input class="field-input" type="text" id="reg-last" autocomplete="off">
           </div>
-          <div class="field-group">
-            <label class="field-label">DATE OF BIRTH (YYYY-MM-DD)</label>
-            <input class="field-input" type="text" id="reg-dob" placeholder="1990-01-15" autocomplete="off">
-          </div>
 
           <div class="section-divider"></div>
 
@@ -391,7 +387,7 @@
         </div>
         <div class="login-bar-inner">
           <span class="login-status" id="login-status">SCANNING…</span>
-          <span class="login-sys-label">NEXUS AUTH SYSTEM</span>
+          <span class="login-sys-label">FACE AUTH SYSTEM</span>
         </div>
       </div>
 
@@ -403,19 +399,12 @@
   ══════════════════════════════════════════════════════════════════ -->
   <div id="screen-welcome" class="screen">
     <div class="welcome-center">
-      <div class="welcome-sys">NEXUS AUTH SYSTEM</div>
+      <div class="welcome-sys">FACE AUTH SYSTEM</div>
       <div class="welcome-divider"></div>
       <div class="welcome-verified">IDENTITY VERIFIED</div>
       <div class="welcome-check">✓</div>
       <div class="welcome-back-lbl">WELCOME BACK</div>
       <div class="welcome-name" id="welcome-name">—</div>
-      <div class="dob-card">
-        <div class="dob-card-rule"></div>
-        <div class="dob-card-inner">
-          <div class="dob-label">DATE OF BIRTH</div>
-          <div class="dob-value" id="welcome-dob">—</div>
-        </div>
-      </div>
       <button class="btn-ghost" id="welcome-signout">SIGN OUT</button>
     </div>
   </div>
