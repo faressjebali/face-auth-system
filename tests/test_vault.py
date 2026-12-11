@@ -1,7 +1,5 @@
 """Unit tests for vault.py (AES-256-GCM encrypted embedding store)."""
 
-import tempfile
-from pathlib import Path
 
 import numpy as np
 import pytest

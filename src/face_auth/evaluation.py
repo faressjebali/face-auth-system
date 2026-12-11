@@ -16,8 +16,6 @@ A CSV summary is written to ``config.METRICS_CSV_PATH``.
 import csv
 import logging
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from typing import Dict, Optional, Tuple
 
 import numpy as np
 
@@ -36,7 +34,7 @@ def compute_roc(
     labels: np.ndarray,
     scores: np.ndarray,
     n_thresholds: int = 500,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Sweep thresholds and compute TPR / FPR at each point.
 
@@ -62,7 +60,7 @@ def compute_far_frr(
     labels: np.ndarray,
     scores: np.ndarray,
     n_thresholds: int = 500,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     FAR = FP/(FP+TN)  — False Accept Rate (impostors let through).
     FRR = FN/(FN+TP)  — False Reject Rate (genuines turned away).
@@ -89,7 +87,7 @@ def compute_eer(
     thresholds: np.ndarray,
     far: np.ndarray,
     frr: np.ndarray,
-) -> Tuple[float, float]:
+) -> tuple[float, float]:
     """
     Equal Error Rate: threshold where FAR ≈ FRR.
 
@@ -205,8 +203,8 @@ class Evaluator:
 
     def __init__(
         self,
-        labels: Optional[np.ndarray] = None,
-        scores: Optional[np.ndarray] = None,
+        labels: np.ndarray | None = None,
+        scores: np.ndarray | None = None,
     ) -> None:
         self.labels = labels
         self.scores = scores
@@ -247,7 +245,7 @@ class Evaluator:
         return True
 
     # ------------------------------------------------------------------
-    def run(self) -> Optional[Dict]:
+    def run(self) -> dict | None:
         """
         Run full evaluation: compute all metrics, save plots and CSV.
 

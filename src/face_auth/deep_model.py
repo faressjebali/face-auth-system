@@ -12,7 +12,6 @@ when passing pre-cropped patches from the preprocessing pipeline.
 
 import logging
 import threading
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy.spatial.distance import cosine as cosine_distance
@@ -76,7 +75,7 @@ class DeepFaceModel:
         logger.info("DeepFaceModel initialised with backend '%s'.", backend)
 
     # ------------------------------------------------------------------
-    def extract_embedding(self, face_img: np.ndarray) -> Optional[np.ndarray]:
+    def extract_embedding(self, face_img: np.ndarray) -> np.ndarray | None:
         """
         Extract a face embedding vector from an image.
 
@@ -118,7 +117,7 @@ class DeepFaceModel:
         self,
         embedding_a: np.ndarray,
         embedding_b: np.ndarray,
-    ) -> Tuple[bool, float]:
+    ) -> tuple[bool, float]:
         """
         Compare two embeddings and decide whether they are the same identity.
 
@@ -141,8 +140,8 @@ class DeepFaceModel:
     def identify(
         self,
         face_img: np.ndarray,
-        known_embeddings: Dict[str, np.ndarray],
-    ) -> Tuple[str, float]:
+        known_embeddings: dict[str, np.ndarray],
+    ) -> tuple[str, float]:
         """
         Identify the closest matching identity from a gallery.
 
@@ -186,8 +185,8 @@ class DeepFaceModel:
     # ------------------------------------------------------------------
     def batch_extract(
         self,
-        face_imgs: List[np.ndarray],
-    ) -> List[Optional[np.ndarray]]:
+        face_imgs: list[np.ndarray],
+    ) -> list[np.ndarray | None]:
         """
         Extract embeddings for a list of face images.
 

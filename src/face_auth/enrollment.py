@@ -15,12 +15,10 @@ EnrollmentManager.train_classical_models() — retrain Eigenfaces + LBPH
 """
 
 import logging
+import os
 import pickle
 import shutil
 import tempfile
-import os
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -41,14 +39,14 @@ _GALLERY_PATH = config.MODELS_DIR / "deep_gallery.pkl"
 # ---------------------------------------------------------------------------
 
 
-def _load_gallery() -> Dict[str, np.ndarray]:
+def _load_gallery() -> dict[str, np.ndarray]:
     if _GALLERY_PATH.exists():
         with open(_GALLERY_PATH, "rb") as f:
             return pickle.load(f)
     return {}
 
 
-def _save_gallery(gallery: Dict[str, np.ndarray]) -> None:
+def _save_gallery(gallery: dict[str, np.ndarray]) -> None:
     _GALLERY_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(_GALLERY_PATH, "wb") as f:
         pickle.dump(gallery, f)
@@ -72,20 +70,20 @@ class EnrollmentManager:
 
     def __init__(
         self,
-        vault: Optional[EmbeddingVault] = None,
-        deep_model: Optional[DeepFaceModel] = None,
-        cancelable: Optional[CancelableBiometrics] = None,
+        vault: EmbeddingVault | None = None,
+        deep_model: DeepFaceModel | None = None,
+        cancelable: CancelableBiometrics | None = None,
     ) -> None:
         self.vault = vault or EmbeddingVault()
         self.deep_model = deep_model or DeepFaceModel()
         self.cancelable = cancelable or CancelableBiometrics()
-        self._gallery: Dict[str, np.ndarray] = _load_gallery()
+        self._gallery: dict[str, np.ndarray] = _load_gallery()
 
     # ------------------------------------------------------------------
     def enroll_from_images(
         self,
         user_id: str,
-        image_paths: List[str],
+        image_paths: list[str],
         password: str,
         token: str,
     ) -> bool:
@@ -108,8 +106,8 @@ class EnrollmentManager:
         bool
             ``True`` on success.
         """
-        embeddings: List[np.ndarray] = []
-        face_crops: List[np.ndarray] = []
+        embeddings: list[np.ndarray] = []
+        face_crops: list[np.ndarray] = []
 
         from .preprocessing import preprocess_image  # lazy — dlib optional
         for path in image_paths:
@@ -187,7 +185,7 @@ class EnrollmentManager:
             logger.error("Cannot open camera %d.", camera_id)
             return False
 
-        frames: List[np.ndarray] = []
+        frames: list[np.ndarray] = []
         logger.info(
             "Webcam enrollment for '%s'. SPACE=capture (%d needed)  Q=abort.",
             user_id, n_captures,
@@ -248,12 +246,12 @@ class EnrollmentManager:
         return removed
 
     # ------------------------------------------------------------------
-    def list_enrolled(self) -> List[str]:
+    def list_enrolled(self) -> list[str]:
         """Return user IDs present in the deep gallery."""
         return list(self._gallery.keys())
 
     # ------------------------------------------------------------------
-    def train_classical_models(self) -> Tuple[bool, bool]:
+    def train_classical_models(self) -> tuple[bool, bool]:
         """
         Retrain Eigenfaces and LBPH from the enrolled face crops.
 
@@ -264,8 +262,8 @@ class EnrollmentManager:
         Tuple[bool, bool]
             ``(eigenfaces_ok, lbph_ok)``
         """
-        X: List[np.ndarray] = []
-        labels: List[str] = []
+        X: list[np.ndarray] = []
+        labels: list[str] = []
 
         for user_dir in sorted(config.ENROLLED_FACES_DIR.iterdir()):
             if not user_dir.is_dir():

@@ -8,7 +8,6 @@ No biometric data is stored here — embeddings live in the gallery pickle.
 import json
 import uuid
 from pathlib import Path
-from typing import Dict, Optional
 
 from . import config
 
@@ -27,7 +26,7 @@ class UserStore:
 
     def __init__(self, path: Path = _USERS_FILE) -> None:
         self.path = Path(path)
-        self._data: Dict[str, dict] = {}
+        self._data: dict[str, dict] = {}
         self._load()
 
     # ------------------------------------------------------------------
@@ -56,7 +55,7 @@ class UserStore:
         return uid
 
     # ------------------------------------------------------------------
-    def get(self, user_id: str) -> Optional[dict]:
+    def get(self, user_id: str) -> dict | None:
         """Return profile dict or ``None`` if not found."""
         return self._data.get(user_id)
 

@@ -8,10 +8,9 @@ No plaintext PII is stored; user identifiers are SHA-256 hashed.
 import hashlib
 import json
 import logging
-import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 from . import config
 
@@ -54,9 +53,9 @@ def log_auth_event(
     user_id: str,
     result: str,
     confidence: float,
-    classical_score: Optional[float] = None,
-    deep_score: Optional[float] = None,
-    extra: Optional[Dict[str, Any]] = None,
+    classical_score: float | None = None,
+    deep_score: float | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> None:
     """
     Append a single authentication event to the daily JSON-lines log.
@@ -80,7 +79,7 @@ def log_auth_event(
     -------
     None
     """
-    record: Dict[str, Any] = {
+    record: dict[str, Any] = {
         "timestamp": datetime.now(tz=timezone.utc).isoformat(),
         "user_hash": _hash_user_id(user_id),
         "result": result,
@@ -104,7 +103,7 @@ def log_auth_event(
 def log_security_alert(
     user_id: str,
     alert_type: str,
-    detail: Optional[str] = None,
+    detail: str | None = None,
 ) -> None:
     """
     Append a security-anomaly alert to the daily log.
@@ -122,7 +121,7 @@ def log_security_alert(
     -------
     None
     """
-    record: Dict[str, Any] = {
+    record: dict[str, Any] = {
         "timestamp": datetime.now(tz=timezone.utc).isoformat(),
         "user_hash": _hash_user_id(user_id),
         "event": "SECURITY_ALERT",
@@ -139,7 +138,7 @@ def log_security_alert(
         _internal.error("Failed to write security alert: %s", exc)
 
 
-def read_logs(date_str: Optional[str] = None) -> list:
+def read_logs(date_str: str | None = None) -> list:
     """
     Read and parse log entries for a given date.
 
@@ -160,7 +159,7 @@ def read_logs(date_str: Optional[str] = None) -> list:
         return []
     records = []
     try:
-        with open(log_path, "r", encoding="utf-8") as fh:
+        with open(log_path, encoding="utf-8") as fh:
             for line in fh:
                 line = line.strip()
                 if line:

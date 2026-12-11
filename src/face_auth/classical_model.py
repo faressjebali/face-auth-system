@@ -15,7 +15,6 @@ normalised to [0, 1] and higher means more confident.
 import logging
 import pickle
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -52,12 +51,12 @@ class EigenfacesModel:
 
     def __init__(self, n_components: int = config.PCA_N_COMPONENTS) -> None:
         self.n_components = n_components
-        self.pipeline: Optional[Pipeline] = None
+        self.pipeline: Pipeline | None = None
         self.label_encoder = LabelEncoder()
-        self.image_shape: Tuple[int, int] = config.IMAGE_SIZE
+        self.image_shape: tuple[int, int] = config.IMAGE_SIZE
 
     # ------------------------------------------------------------------
-    def train(self, faces: List[np.ndarray], labels: List[str]) -> None:
+    def train(self, faces: list[np.ndarray], labels: list[str]) -> None:
         """
         Fit the PCA projection and k-NN classifier.
 
@@ -93,7 +92,7 @@ class EigenfacesModel:
         )
 
     # ------------------------------------------------------------------
-    def predict(self, face: np.ndarray) -> Tuple[str, float]:
+    def predict(self, face: np.ndarray) -> tuple[str, float]:
         """
         Predict the identity of a face image.
 
@@ -131,7 +130,7 @@ class EigenfacesModel:
         return label, score
 
     # ------------------------------------------------------------------
-    def save(self, path: Optional[Path] = None) -> Path:
+    def save(self, path: Path | None = None) -> Path:
         """
         Serialise the model to disk with pickle.
 
@@ -163,7 +162,7 @@ class EigenfacesModel:
         return save_path
 
     # ------------------------------------------------------------------
-    def load(self, path: Optional[Path] = None) -> None:
+    def load(self, path: Path | None = None) -> None:
         """
         Load a previously saved model from disk.
 
@@ -219,11 +218,11 @@ class LBPHModel:
             grid_x=grid_x,
             grid_y=grid_y,
         )
-        self.label_map: Dict[int, str] = {}
-        self.reverse_map: Dict[str, int] = {}
+        self.label_map: dict[int, str] = {}
+        self.reverse_map: dict[str, int] = {}
 
     # ------------------------------------------------------------------
-    def train(self, faces: List[np.ndarray], labels: List[str]) -> None:
+    def train(self, faces: list[np.ndarray], labels: list[str]) -> None:
         """
         Train the LBPH recogniser.
 
@@ -241,7 +240,7 @@ class LBPHModel:
         self.label_map = {i: lbl for i, lbl in enumerate(unique_labels)}
         self.reverse_map = {lbl: i for i, lbl in self.label_map.items()}
 
-        int_labels = np.array([self.reverse_map[l] for l in labels], dtype=np.int32)
+        int_labels = np.array([self.reverse_map[lbl] for lbl in labels], dtype=np.int32)
         gray_faces = [
             f if f.ndim == 2 else cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
             for f in faces
@@ -253,7 +252,7 @@ class LBPHModel:
         )
 
     # ------------------------------------------------------------------
-    def predict(self, face: np.ndarray) -> Tuple[str, float]:
+    def predict(self, face: np.ndarray) -> tuple[str, float]:
         """
         Predict the identity of a face image.
 
@@ -281,7 +280,7 @@ class LBPHModel:
         return label, score
 
     # ------------------------------------------------------------------
-    def save(self, path: Optional[Path] = None) -> Path:
+    def save(self, path: Path | None = None) -> Path:
         """
         Save the LBPH model and label maps to disk.
 
@@ -309,7 +308,7 @@ class LBPHModel:
         return save_path
 
     # ------------------------------------------------------------------
-    def load(self, path: Optional[Path] = None) -> None:
+    def load(self, path: Path | None = None) -> None:
         """
         Load a saved LBPH model from disk.
 

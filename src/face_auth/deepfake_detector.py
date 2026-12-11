@@ -15,7 +15,6 @@ Frequency-aware Clues" (Li et al., 2021).
 """
 
 import logging
-from typing import Tuple
 
 import cv2
 import numpy as np
@@ -100,7 +99,7 @@ class DeepfakeDetector:
     def __init__(self, threshold: float = config.FFT_ARTIFACT_THRESHOLD) -> None:
         self.threshold = threshold
 
-    def predict(self, face_img: np.ndarray) -> Tuple[bool, float]:
+    def predict(self, face_img: np.ndarray) -> tuple[bool, float]:
         """
         Score a face image for deepfake characteristics.
 
@@ -115,7 +114,10 @@ class DeepfakeDetector:
             ``(is_fake, score)`` — *score* ∈ [0, 1], higher = more synthetic.
         """
         try:
-            gray = cv2.cvtColor(face_img, cv2.COLOR_BGR2GRAY) if face_img.ndim == 3 else face_img.copy()
+            if face_img.ndim == 3:
+                gray = cv2.cvtColor(face_img, cv2.COLOR_BGR2GRAY)
+            else:
+                gray = face_img.copy()
             gray = cv2.resize(gray, (128, 128))
             spectrum = _log_spectrum(gray)
 
@@ -136,7 +138,7 @@ class DeepfakeDetector:
             logger.error("Deepfake detection error: %s", exc)
             return False, 0.0
 
-    def is_real(self, face_img: np.ndarray) -> Tuple[bool, float]:
+    def is_real(self, face_img: np.ndarray) -> tuple[bool, float]:
         """Inverse of :meth:`predict`: returns ``(is_real, authenticity_score)``."""
         is_fake, score = self.predict(face_img)
         return not is_fake, 1.0 - score

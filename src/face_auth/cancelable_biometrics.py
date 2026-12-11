@@ -17,7 +17,6 @@ The approach follows the BioHashing paradigm (Jin et al., 2004).
 
 import hashlib
 import logging
-from typing import Tuple
 
 import numpy as np
 

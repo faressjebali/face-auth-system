@@ -8,7 +8,6 @@ from face_auth.deepfake_detector import (
     _checkerboard_score,
     _high_freq_ratio,
     _log_spectrum,
-    _spectral_flatness,
 )
 
 

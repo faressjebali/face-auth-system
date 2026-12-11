@@ -1,7 +1,6 @@
 """Unit tests for liveness.py."""
 
 import numpy as np
-import pytest
 
 from face_auth.liveness import (
     BlinkLivenessDetector,
@@ -10,7 +9,6 @@ from face_auth.liveness import (
     compute_ear,
     eye_aspect_ratio,
 )
-
 
 # ---------------------------------------------------------------------------
 # EAR helpers

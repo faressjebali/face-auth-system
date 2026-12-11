@@ -57,17 +57,6 @@ logger = logging.getLogger("main")
 # ---------------------------------------------------------------------------
 
 def _imports() -> dict:
-    from .authenticator import Authenticator
-    from .cancelable_biometrics import CancelableBiometrics
-    from .classical_model import EigenfacesModel
-    from .deep_model import DeepFaceModel
-    from .deepfake_detector import DeepfakeDetector
-    from .enrollment import EnrollmentManager, _load_gallery
-    from .liveness import LBPLivenessDetector, check_liveness_single_frame
-    from .logger import log_auth_event, log_security_alert
-    from .preprocessing import preprocess_image
-    from .security_monitor import SecurityMonitor
-    from .vault import EmbeddingVault
     return locals()
 
 

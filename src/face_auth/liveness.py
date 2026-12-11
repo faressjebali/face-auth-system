@@ -11,9 +11,7 @@ Two complementary checks:
 """
 
 import logging
-from typing import Optional, Tuple
 
-import cv2
 import numpy as np
 from scipy.spatial import distance as dist
 
@@ -89,7 +87,7 @@ class BlinkLivenessDetector:
         self._counter = 0
         self._blinks = 0
 
-    def update(self, landmarks: np.ndarray) -> Tuple[bool, int]:
+    def update(self, landmarks: np.ndarray) -> tuple[bool, int]:
         """
         Process one frame's landmarks.
 
@@ -169,7 +167,7 @@ class LBPLivenessDetector:
             self._clf = pickle.load(f)
         logger.info("LBP liveness model loaded from '%s'.", model_path)
 
-    def predict(self, face_gray: np.ndarray) -> Tuple[bool, float]:
+    def predict(self, face_gray: np.ndarray) -> tuple[bool, float]:
         """
         Predict whether *face_gray* is a live face.
 
@@ -201,8 +199,8 @@ class LBPLivenessDetector:
 
 def check_liveness_single_frame(
     face_gray: np.ndarray,
-    detector: Optional[LBPLivenessDetector] = None,
-) -> Tuple[bool, float]:
+    detector: LBPLivenessDetector | None = None,
+) -> tuple[bool, float]:
     """Run texture liveness on a single grayscale face crop."""
     if detector is None:
         detector = LBPLivenessDetector()

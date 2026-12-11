@@ -1,6 +1,5 @@
 """Unit tests for security_monitor.py."""
 
-import time
 
 import pytest
 

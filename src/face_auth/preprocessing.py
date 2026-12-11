@@ -8,7 +8,6 @@ equalisation, grayscale + colour variants).
 
 import logging
 from pathlib import Path
-from typing import List, Optional, Tuple
 
 import cv2
 import dlib
@@ -22,9 +21,9 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Singleton detectors (loaded once per process)
 # ---------------------------------------------------------------------------
-_haar: Optional[cv2.CascadeClassifier] = None
-_hog: Optional[dlib.fhog_object_detector] = None
-_predictor: Optional[dlib.shape_predictor] = None
+_haar: cv2.CascadeClassifier | None = None
+_hog: dlib.fhog_object_detector | None = None
+_predictor: dlib.shape_predictor | None = None
 
 
 def _init_detectors() -> None:
@@ -57,7 +56,7 @@ def _init_detectors() -> None:
 # ---------------------------------------------------------------------------
 
 
-def detect_faces_haar(image: np.ndarray) -> List[Tuple[int, int, int, int]]:
+def detect_faces_haar(image: np.ndarray) -> list[tuple[int, int, int, int]]:
     """
     Detect faces with OpenCV Haar cascades.
 
@@ -84,7 +83,7 @@ def detect_faces_haar(image: np.ndarray) -> List[Tuple[int, int, int, int]]:
     return [(int(x), int(y), int(w), int(h)) for x, y, w, h in detections]
 
 
-def detect_faces_dlib(image: np.ndarray) -> List[Tuple[int, int, int, int]]:
+def detect_faces_dlib(image: np.ndarray) -> list[tuple[int, int, int, int]]:
     """
     Detect faces with Dlib's HOG + SVM detector.
 
@@ -107,7 +106,7 @@ def detect_faces_dlib(image: np.ndarray) -> List[Tuple[int, int, int, int]]:
 def detect_faces(
     image: np.ndarray,
     method: str = "ensemble",
-) -> List[Tuple[int, int, int, int]]:
+) -> list[tuple[int, int, int, int]]:
     """
     Unified face detection supporting Haar, Dlib, or an ensemble.
 
@@ -123,7 +122,7 @@ def detect_faces(
     List[Tuple[int, int, int, int]]
         NMS-filtered bounding boxes as ``(x, y, w, h)``.
     """
-    boxes: List[Tuple[int, int, int, int]] = []
+    boxes: list[tuple[int, int, int, int]] = []
 
     if method in ("haar", "ensemble"):
         try:
@@ -141,9 +140,9 @@ def detect_faces(
 
 
 def _nms(
-    boxes: List[Tuple[int, int, int, int]],
+    boxes: list[tuple[int, int, int, int]],
     iou_threshold: float = 0.5,
-) -> List[Tuple[int, int, int, int]]:
+) -> list[tuple[int, int, int, int]]:
     """Non-maximum suppression to deduplicate overlapping boxes."""
     if not boxes:
         return []
@@ -152,7 +151,7 @@ def _nms(
     x2, y2 = arr[:, 0] + arr[:, 2], arr[:, 1] + arr[:, 3]
     areas = (x2 - x1) * (y2 - y1)
     order = areas.argsort()[::-1]
-    keep: List[int] = []
+    keep: list[int] = []
     while order.size > 0:
         i = int(order[0])
         keep.append(i)
@@ -174,7 +173,7 @@ def _nms(
 def get_landmarks(
     image: np.ndarray,
     rect: dlib.rectangle,
-) -> Optional[np.ndarray]:
+) -> np.ndarray | None:
     """
     Extract 68 facial landmarks for a detected face rectangle.
 
@@ -214,7 +213,7 @@ _RIGHT_EYE_IDX = list(range(42, 48))
 def align_face(
     image: np.ndarray,
     landmarks: np.ndarray,
-    output_size: Tuple[int, int] = config.IMAGE_SIZE,
+    output_size: tuple[int, int] = config.IMAGE_SIZE,
 ) -> np.ndarray:
     """
     Align a face using an affine transform derived from eye centre positions.
@@ -262,7 +261,7 @@ def align_face(
 
 def normalize_face(
     face_img: np.ndarray,
-    output_size: Tuple[int, int] = config.IMAGE_SIZE,
+    output_size: tuple[int, int] = config.IMAGE_SIZE,
 ) -> dict:
     """
     Resize, equalise histogram, and produce grayscale + colour variants.
@@ -304,10 +303,10 @@ def normalize_face(
 
 def preprocess_image(
     image: np.ndarray,
-    output_size: Tuple[int, int] = config.IMAGE_SIZE,
+    output_size: tuple[int, int] = config.IMAGE_SIZE,
     align: bool = True,
     method: str = "ensemble",
-) -> List[dict]:
+) -> list[dict]:
     """
     End-to-end preprocessing: detect → align → normalise.
 
@@ -328,7 +327,7 @@ def preprocess_image(
         One ``dict`` per detected face (keys from :func:`normalize_face`).
         Empty list when no faces are detected.
     """
-    results: List[dict] = []
+    results: list[dict] = []
     try:
         boxes = detect_faces(image, method=method)
         if not boxes:
@@ -336,7 +335,6 @@ def preprocess_image(
             return results
 
         for x, y, w, h in boxes:
-            face_src = image  # alignment works on the full image
             processed = image[y: y + h, x: x + w]  # fallback crop
 
             if align and _predictor is not None:

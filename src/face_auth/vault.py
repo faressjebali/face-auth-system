@@ -12,7 +12,6 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Optional, Tuple
 
 import numpy as np
 from cryptography.hazmat.primitives import hashes
@@ -79,7 +78,7 @@ class EmbeddingVault:
         logger.info("Stored encrypted embedding for user '%s'.", user_id)
 
     # ------------------------------------------------------------------
-    def retrieve(self, user_id: str, password: str) -> Optional[np.ndarray]:
+    def retrieve(self, user_id: str, password: str) -> np.ndarray | None:
         """Decrypt and return the stored embedding, or ``None`` on failure."""
         path = self._user_path(user_id)
         if not path.exists():
@@ -105,7 +104,7 @@ class EmbeddingVault:
         user_id: str,
         probe: np.ndarray,
         password: str,
-    ) -> Tuple[bool, float]:
+    ) -> tuple[bool, float]:
         """
         Compare *probe* against the stored template via cosine similarity.
 

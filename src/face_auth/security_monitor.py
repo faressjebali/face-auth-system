@@ -15,7 +15,6 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Dict, Optional, Tuple
 
 from . import config
 
@@ -48,7 +47,7 @@ class SecurityMonitor:
         lockout_sec: int = config.LOCKOUT_DURATION_SEC,
         rate_window_sec: int = config.RATE_LIMIT_WINDOW_SEC,
         rate_max: int = config.RATE_LIMIT_MAX_ATTEMPTS,
-        state_file: Optional[Path] = _DEFAULT_STATE_FILE,
+        state_file: Path | None = _DEFAULT_STATE_FILE,
     ) -> None:
         self.max_failed = max_failed
         self.lockout_sec = lockout_sec
@@ -56,7 +55,7 @@ class SecurityMonitor:
         self.rate_max = rate_max
         self.state_file = state_file
         # user_id → {"failed": int, "lockout_until": float, "attempts": [ts, ...]}
-        self._state: Dict[str, dict] = {}
+        self._state: dict[str, dict] = {}
         self._load()
 
     # ------------------------------------------------------------------
@@ -66,7 +65,7 @@ class SecurityMonitor:
         return self._state[user_id]
 
     # ------------------------------------------------------------------
-    def is_locked_out(self, user_id: str) -> Tuple[bool, float]:
+    def is_locked_out(self, user_id: str) -> tuple[bool, float]:
         """
         Returns
         -------
@@ -86,7 +85,7 @@ class SecurityMonitor:
         return len(st["attempts"]) >= self.rate_max
 
     # ------------------------------------------------------------------
-    def check(self, user_id: str) -> Tuple[bool, str]:
+    def check(self, user_id: str) -> tuple[bool, str]:
         """
         Decide whether a new attempt is allowed.
 

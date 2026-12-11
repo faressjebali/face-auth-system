@@ -7,8 +7,7 @@ threshold to produce a binary GRANTED / DENIED decision.
 """
 
 import logging
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -126,7 +125,7 @@ class Authenticator:
         self,
         classical_score: float,
         deep_score: float,
-        deep_identity: Optional[str] = None,
+        deep_identity: str | None = None,
     ) -> AuthResult:
         """
         Decide whether to grant access based on fused recognition scores.

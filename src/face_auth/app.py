@@ -17,7 +17,6 @@ import queue
 import threading
 import tkinter as tk
 from tkinter import messagebox
-from typing import Optional
 
 import cv2
 import numpy as np
@@ -171,7 +170,7 @@ class ScanCanvas(tk.Canvas):
         self._a1   = 0.0   # outer CW
         self._a2   = 0.0   # middle CCW
         self._a3   = 0.0   # inner CW fast
-        self._job: Optional[str] = None
+        self._job: str | None = None
 
         r1 = size // 2 - 10   # outer ring radius
         r2 = r1 - 26           # middle ring radius
@@ -288,7 +287,7 @@ class FaceAuthApp(tk.Tk):
         self.user_store = UserStore()
         self.deep_model = DeepFaceModel()
         self._gallery: dict = _load_gallery()
-        self._screen: Optional[tk.Frame] = None
+        self._screen: tk.Frame | None = None
 
         threading.Thread(target=self._warm_model, daemon=True).start()
         self._go_home()
@@ -363,14 +362,14 @@ class HomeScreen(_Screen):
         super().__init__(master)
         self._go_register = go_register
         self._go_login    = go_login
-        self._canvas: Optional[ScanCanvas] = None
+        self._canvas: ScanCanvas | None = None
         self._status_idx  = 0
         self._cursor_on   = True
-        self._status_job: Optional[str] = None
-        self._cursor_job:  Optional[str] = None
-        self.lbl_sys_status: Optional[tk.Label] = None
-        self._dot_canvas: Optional[tk.Canvas] = None
-        self._dot_oval: Optional[int] = None
+        self._status_job: str | None = None
+        self._cursor_job:  str | None = None
+        self.lbl_sys_status: tk.Label | None = None
+        self._dot_canvas: tk.Canvas | None = None
+        self._dot_oval: int | None = None
         self._build()
         self._status_job = self.after(1800, self._tick_status)
         self._cursor_job = self.after(600,  self._tick_cursor)
@@ -425,7 +424,9 @@ class HomeScreen(_Screen):
             tk.Label(inner, text=key, font=F_HUD,           fg=SUBTEXT, bg=SURFACE).pack()
 
         # Buttons
-        _btn(content, "CREATE ACCOUNT",  self._go_register, "primary",   width=18).pack(anchor="w", pady=(0, 10))
+        _btn(content, "CREATE ACCOUNT", self._go_register, "primary", width=18).pack(
+            anchor="w", pady=(0, 10)
+        )
         _btn(content, "LOGIN WITH FACE", self._go_login,    "secondary", width=18).pack(anchor="w")
 
         # ── Right column ──────────────────────────────────────────────────
@@ -502,8 +503,8 @@ class RegisterScreen(_Screen):
         super().__init__(master)
         self._go_back = go_back
         self._on_done = on_done
-        self._cap: Optional[cv2.VideoCapture] = None
-        self._job: Optional[str] = None
+        self._cap: cv2.VideoCapture | None = None
+        self._job: str | None = None
         self._pose_captures: list = [None] * len(_POSES)
         self._pose_idx: int = 0
         self._build()
@@ -648,14 +649,17 @@ class RegisterScreen(_Screen):
         if self._pose_idx >= len(_POSES):
             return
         if not (self._cap and self._cap.isOpened()):
-            self._status("Camera not available.", ERROR); return
+            self._status("Camera not available.", ERROR)
+            return
         ret, frame = self._cap.read()
         if not ret:
-            self._status("Failed to read frame.", ERROR); return
+            self._status("Failed to read frame.", ERROR)
+            return
         frame = cv2.flip(frame, 1)
         crop  = _crop_face_hog(frame)
         if crop is None:
-            self._status("No face detected — try again.", ERROR); return
+            self._status("No face detected — try again.", ERROR)
+            return
 
         self._pose_captures[self._pose_idx] = crop
         canvas, oval, lbl = self._pose_dots[self._pose_idx]
@@ -684,11 +688,14 @@ class RegisterScreen(_Screen):
         dob   = self.e_dob.get().strip()
 
         if not first or not last:
-            self._status("First and last name are required.", ERROR); return
+            self._status("First and last name are required.", ERROR)
+            return
         if not dob:
-            self._status("Date of birth is required.", ERROR); return
+            self._status("Date of birth is required.", ERROR)
+            return
         if self._pose_idx < len(_POSES):
-            self._status(f"Capture all {len(_POSES)} poses first.", ERROR); return
+            self._status(f"Capture all {len(_POSES)} poses first.", ERROR)
+            return
 
         self._status("Extracting embeddings…", SUBTEXT)
         self.btn_register.configure(state="disabled")
@@ -715,7 +722,7 @@ class RegisterScreen(_Screen):
             _save_gallery(gallery)
             self.after(0, self._on_done)
         except Exception as exc:
-            self.after(0, lambda: self._status(f"Error: {exc}", ERROR))
+            self.after(0, lambda err=exc: self._status(f"Error: {err}", ERROR))
             self.after(0, lambda: self.btn_register.configure(state="normal"))
 
     def _status(self, msg: str, color: str = SUBTEXT) -> None:
@@ -742,11 +749,11 @@ class LoginScreen(_Screen):
         super().__init__(master)
         self._go_back       = go_back
         self._on_login      = on_login
-        self._cap: Optional[cv2.VideoCapture] = None
-        self._job: Optional[str] = None
+        self._cap: cv2.VideoCapture | None = None
+        self._job: str | None = None
         self._q: queue.Queue    = queue.Queue()
         self._processing        = False
-        self._last_uid: Optional[str] = None
+        self._last_uid: str | None = None
         self._confirm_cnt       = 0
         self._logged_in         = False
         self._overlay_text      = "SCANNING…"
@@ -854,13 +861,16 @@ class LoginScreen(_Screen):
         try:
             gallery = self.app._gallery
             if not gallery:
-                self._q.put(("__no_users__", 0.0)); return
+                self._q.put(("__no_users__", 0.0))
+                return
             crop = _crop_face(frame)
             if crop is None:
-                self._q.put(("__no_face__", 0.0)); return
+                self._q.put(("__no_face__", 0.0))
+                return
             emb = self.app.deep_model.extract_embedding(crop)
             if emb is None:
-                self._q.put(("__unknown__", 0.0)); return
+                self._q.put(("__unknown__", 0.0))
+                return
             emb = _normalise_emb(emb)
             best_uid, best_sim = "__unknown__", 0.0
             for uid, stored in gallery.items():
@@ -883,15 +893,18 @@ class LoginScreen(_Screen):
         if uid == "__no_users__":
             self._overlay_text = "NO ACCOUNTS FOUND"
             self._overlay_col  = WARN
-            self._reset_streak(); return
+            self._reset_streak()
+            return
         if uid == "__no_face__":
             self._overlay_text = "SCANNING…"
             self._overlay_col  = SUBTEXT
-            self._reset_streak(); return
+            self._reset_streak()
+            return
         if uid in ("__unknown__", "__error__"):
             self._overlay_text = "FACE NOT RECOGNISED"
             self._overlay_col  = ERROR
-            self._reset_streak(); return
+            self._reset_streak()
+            return
 
         name = self.app.user_store.display_name(uid)
         self._overlay_text = f"{name}  {score:.0%}"
@@ -993,7 +1006,7 @@ def _draw_brackets(img: np.ndarray, x: int, y: int, w: int, h: int,
         cv2.line(img, b, c_, col, bw, cv2.LINE_AA)
 
 
-def _crop_face(frame: np.ndarray) -> Optional[np.ndarray]:
+def _crop_face(frame: np.ndarray) -> np.ndarray | None:
     gray  = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     faces = _detect_faces_haar(gray)
     if len(faces) == 0:
@@ -1008,7 +1021,7 @@ def _crop_face(frame: np.ndarray) -> Optional[np.ndarray]:
     return normalize_lighting(cv2.resize(crop, config.IMAGE_SIZE, interpolation=cv2.INTER_AREA))
 
 
-def _crop_face_hog(frame: np.ndarray) -> Optional[np.ndarray]:
+def _crop_face_hog(frame: np.ndarray) -> np.ndarray | None:
     rgb   = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     rects = _hog_detector()(rgb, 1)
     if not rects:
