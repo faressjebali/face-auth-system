@@ -4,14 +4,23 @@ Face preprocessing module.
 Provides face detection via OpenCV Haar cascades *and* Dlib HOG, 68-point
 landmark-based affine alignment, and image normalization (resize, histogram
 equalisation, grayscale + colour variants).
+
+dlib is optional: without it, detection falls back to the Haar cascade alone
+and landmark alignment is skipped.
 """
+
+from __future__ import annotations
 
 import logging
 from pathlib import Path
 
 import cv2
-import dlib
 import numpy as np
+
+try:
+    import dlib
+except ImportError:  # pragma: no cover - depends on the environment
+    dlib = None
 
 from . import config
 from .lighting import normalize_lighting
@@ -35,6 +44,9 @@ def _init_detectors() -> None:
         _haar = cv2.CascadeClassifier(cascade_xml)
         if _haar.empty():
             raise RuntimeError(f"Haar cascade not found at {cascade_xml}")
+
+    if dlib is None:
+        return
 
     if _hog is None:
         _hog = dlib.get_frontal_face_detector()
@@ -99,6 +111,8 @@ def detect_faces_dlib(image: np.ndarray) -> list[tuple[int, int, int, int]]:
     """
     _init_detectors()
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB) if image.ndim == 3 else image
+    if _hog is None:
+        return []
     rects = _hog(rgb, 1)
     return [(r.left(), r.top(), r.width(), r.height()) for r in rects]
 
