@@ -16,7 +16,6 @@ EnrollmentManager.train_classical_models() — retrain Eigenfaces + LBPH
 
 import logging
 import os
-import pickle
 import shutil
 import tempfile
 
@@ -27,29 +26,25 @@ from . import config
 from .cancelable_biometrics import CancelableBiometrics
 from .classical_model import EigenfacesModel, LBPHModel
 from .deep_model import DeepFaceModel
+from .gallery import load_gallery, save_gallery
 from .vault import EmbeddingVault
 
 logger = logging.getLogger(__name__)
 
-_GALLERY_PATH = config.MODELS_DIR / "deep_gallery.pkl"
+_GALLERY_PATH = config.MODELS_DIR / "deep_gallery.enc"
 
 
 # ---------------------------------------------------------------------------
-# Gallery helpers (deep embedding gallery persisted as pickle)
+# Gallery helpers (AES-256-GCM encrypted, see face_auth.gallery)
 # ---------------------------------------------------------------------------
 
 
-def _load_gallery() -> dict[str, np.ndarray]:
-    if _GALLERY_PATH.exists():
-        with open(_GALLERY_PATH, "rb") as f:
-            return pickle.load(f)
-    return {}
+def _load_gallery() -> dict:
+    return load_gallery(_GALLERY_PATH)
 
 
-def _save_gallery(gallery: dict[str, np.ndarray]) -> None:
-    _GALLERY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(_GALLERY_PATH, "wb") as f:
-        pickle.dump(gallery, f)
+def _save_gallery(gallery: dict) -> None:
+    save_gallery(gallery, _GALLERY_PATH)
 
 
 # ---------------------------------------------------------------------------
