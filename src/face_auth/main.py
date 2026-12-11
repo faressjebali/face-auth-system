@@ -57,7 +57,35 @@ logger = logging.getLogger("main")
 # ---------------------------------------------------------------------------
 
 def _imports() -> dict:
-    return locals()
+    # Explicit mapping (not locals()) so linters see every import as used.
+    from .authenticator import Authenticator
+    from .cancelable_biometrics import CancelableBiometrics
+    from .classical_model import EigenfacesModel
+    from .deep_model import DeepFaceModel
+    from .deepfake_detector import DeepfakeDetector
+    from .enrollment import EnrollmentManager, _load_gallery
+    from .liveness import LBPLivenessDetector, check_liveness_single_frame
+    from .logger import log_auth_event, log_security_alert
+    from .preprocessing import preprocess_image
+    from .security_monitor import SecurityMonitor
+    from .vault import EmbeddingVault
+
+    return {
+        "Authenticator": Authenticator,
+        "CancelableBiometrics": CancelableBiometrics,
+        "EigenfacesModel": EigenfacesModel,
+        "DeepFaceModel": DeepFaceModel,
+        "DeepfakeDetector": DeepfakeDetector,
+        "EnrollmentManager": EnrollmentManager,
+        "_load_gallery": _load_gallery,
+        "LBPLivenessDetector": LBPLivenessDetector,
+        "check_liveness_single_frame": check_liveness_single_frame,
+        "log_auth_event": log_auth_event,
+        "log_security_alert": log_security_alert,
+        "preprocess_image": preprocess_image,
+        "SecurityMonitor": SecurityMonitor,
+        "EmbeddingVault": EmbeddingVault,
+    }
 
 
 # ---------------------------------------------------------------------------
