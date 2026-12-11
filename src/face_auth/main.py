@@ -63,12 +63,13 @@ def _imports() -> dict:
     from .classical_model import EigenfacesModel
     from .deep_model import DeepFaceModel
     from .deepfake_detector import DeepfakeDetector
-    from .enrollment import EnrollmentManager, _load_gallery
+    from .enrollment import EnrollmentManager
     from .liveness import LBPLivenessDetector, check_liveness_single_frame
     from .logger import log_auth_event, log_security_alert
     from .preprocessing import preprocess_image
     from .security_monitor import SecurityMonitor
     from .vault import EmbeddingVault
+    from .verification import ClaimRejected, score_claim
 
     return {
         "Authenticator": Authenticator,
@@ -77,7 +78,6 @@ def _imports() -> dict:
         "DeepFaceModel": DeepFaceModel,
         "DeepfakeDetector": DeepfakeDetector,
         "EnrollmentManager": EnrollmentManager,
-        "_load_gallery": _load_gallery,
         "LBPLivenessDetector": LBPLivenessDetector,
         "check_liveness_single_frame": check_liveness_single_frame,
         "log_auth_event": log_auth_event,
@@ -85,6 +85,8 @@ def _imports() -> dict:
         "preprocess_image": preprocess_image,
         "SecurityMonitor": SecurityMonitor,
         "EmbeddingVault": EmbeddingVault,
+        "ClaimRejected": ClaimRejected,
+        "score_claim": score_claim,
     }
 
 
@@ -186,54 +188,40 @@ def cmd_auth(args) -> int:
         return 1
     face = faces[0]
 
-    # ── Classical model score ──────────────────────────────────────────
-    classical_score = 0.0
-    classical_identity = "unknown"
+    # ── 1:1 scores against the claimed user only ───────────────────────
+    eigenfaces = None
     if config.EIGENFACES_MODEL_PATH.exists():
         try:
-            ef = m["EigenfacesModel"]()
-            ef.load(config.EIGENFACES_MODEL_PATH)
-            classical_identity, classical_score = ef.predict(face["gray"])
+            eigenfaces = m["EigenfacesModel"]()
+            eigenfaces.load(config.EIGENFACES_MODEL_PATH)
         except Exception as exc:
-            logger.warning("Eigenfaces predict error: %s", exc)
+            logger.warning("Eigenfaces load error: %s", exc)
+            eigenfaces = None
 
-    # ── Deep model + vault verification ────────────────────────────────
-    deep_model = m["DeepFaceModel"]()
-    emb = deep_model.extract_embedding(face["color"])
-
-    deep_score = 0.0
-    deep_identity = "unknown"
-
-    if emb is not None:
-        import numpy as np
-        # Pad / truncate to match cancelable projection input dim
-        target = config.PROJECTION_INPUT_DIM
-        if emb.shape[0] < target:
-            emb = np.pad(emb, (0, target - emb.shape[0]))
-        elif emb.shape[0] > target:
-            emb = emb[:target]
-
-        cancelable = m["CancelableBiometrics"]()
-        protected = cancelable.protect(emb, args.token)
-        vault = m["EmbeddingVault"]()
-        matched, vault_sim = vault.verify(args.user, protected, args.password)
-        deep_score = vault_sim
-        if matched:
-            deep_identity = args.user
-
-        # Gallery identification (1-to-N)
-        gallery = m["_load_gallery"]()
-        if gallery:
-            gid, gsim = deep_model.identify(face["color"], gallery)
-            if gid != "unknown":
-                deep_identity = gid
-                deep_score = max(deep_score, gsim)
+    try:
+        scores = m["score_claim"](
+            args.user,
+            face,
+            args.password,
+            args.token,
+            vault=m["EmbeddingVault"](),
+            deep_model=m["DeepFaceModel"](),
+            cancelable=m["CancelableBiometrics"](),
+            eigenfaces=eigenfaces,
+        )
+    except m["ClaimRejected"] as exc:
+        security.record_failure(args.user)
+        m["log_auth_event"](
+            user_id=args.user, result="DENIED", confidence=0.0, extra={"reason": str(exc)}
+        )
+        print(f"[DENIED] {exc}.")
+        return 1
 
     # ── Score fusion ───────────────────────────────────────────────────
     result = m["Authenticator"]().authenticate(
-        classical_score=classical_score,
-        deep_score=deep_score,
-        deep_identity=deep_identity,
+        classical_score=scores.classical,
+        deep_score=scores.deep,
+        deep_identity=args.user if scores.deep_match else None,
     )
 
     m["log_auth_event"](
