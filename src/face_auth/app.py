@@ -387,7 +387,7 @@ class HomeScreen(_Screen):
         sys_row = tk.Frame(content, bg=BG)
         sys_row.pack(anchor="w", pady=(0, 28))
         tk.Frame(sys_row, bg=ACCENT, width=22, height=1).pack(side="left", padx=(0, 10))
-        _lbl(sys_row, "NEXUS SECURITY PROTOCOL v4.2",
+        _lbl(sys_row, "NEXUS SECURITY PROTOCOL",
              font=F_HUD, fg=ACCENT, bg=BG).pack(side="left")
         tk.Frame(sys_row, bg=ACCENT, width=22, height=1).pack(side="left", padx=(10, 0))
 
@@ -411,10 +411,15 @@ class HomeScreen(_Screen):
                                     font=_fm(11), fg=ACCENT, bg=BG)
         self.lbl_sys_status.pack(side="left")
 
-        # Metric cards
+        # Fact cards (configuration facts only; measured results live in the README)
         metrics_row = tk.Frame(content, bg=BG)
         metrics_row.pack(anchor="w", pady=(0, 40))
-        for val, key in [("99.7%", "ACCURACY"), ("0.1%", "FAR"), ("AES-256", "VAULT")]:
+        facts = [
+            (config.FACENET_BACKEND.upper(), "MODEL"),
+            (f">= {_SIM_THRESHOLD:.2f}", "COSINE MATCH"),
+            ("1:N", "IDENTIFY"),
+        ]
+        for val, key in facts:
             m = tk.Frame(metrics_row, bg=SURFACE)
             m.pack(side="left", padx=(0, 10))
             tk.Frame(m, bg=ACCENT, height=1).pack(fill="x")   # top cyan rule
@@ -436,13 +441,13 @@ class HomeScreen(_Screen):
         ring_wrap = tk.Frame(right, bg=BG)
         ring_wrap.place(relx=0.5, rely=0.5, anchor="center")
 
-        _lbl(ring_wrap, "NEXUS.AUTH.v4.2      AES-256-GCM      FACENET+ARCFACE",
+        _lbl(ring_wrap, "NEXUS.AUTH      FACENET EMBEDDINGS      LOCAL GALLERY",
              font=F_HUD, fg=SUBTEXT, bg=BG).pack(pady=(0, 8))
 
         self._canvas = ScanCanvas(ring_wrap, size=300)
         self._canvas.pack()
 
-        _lbl(ring_wrap, "ACC 99.73%      EER 0.004      68 LANDMARKS",
+        _lbl(ring_wrap, "HAAR + HOG DETECTION      LIGHTING NORMALISATION",
              font=F_HUD, fg=SUBTEXT, bg=BG).pack(pady=(8, 0))
 
     # ── Status cycling ────────────────────────────────────────────────────
