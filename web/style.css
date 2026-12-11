@@ -885,34 +885,6 @@ html, body {
   margin-bottom: 26px;
 }
 
-.dob-card {
-  display: inline-block;
-  background: var(--surface);
-  margin-bottom: 34px;
-}
-.dob-card-rule {
-  height: 1px;
-  background: var(--violet);
-}
-.dob-card-inner {
-  padding: 12px 28px;
-}
-.dob-label {
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 4px;
-}
-.dob-value {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text);
-}
-
 .btn-ghost {
   background: none;
   border: 1px solid var(--text-dim);

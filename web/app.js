@@ -11,7 +11,13 @@ const DET_OPTS = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThre
 // ── UserStore (localStorage) ───────────────────────────────────────────────
 class UserStore {
   constructor() {
+    // Storage keys keep their original names so existing accounts still load.
     this._users   = JSON.parse(localStorage.getItem('nexus_users')   || '{}');
+    // Accounts created before the date of birth was dropped may still carry a
+    // `dob` field: ignore it (it is removed from storage on the next save).
+    for (const user of Object.values(this._users)) {
+      if (user && typeof user === 'object') delete user.dob;
+    }
     this._gallery = this._loadGallery();
   }
 
@@ -32,9 +38,9 @@ class UserStore {
     localStorage.setItem('nexus_gallery', JSON.stringify(raw));
   }
 
-  create(firstName, lastName, dob) {
+  create(firstName, lastName) {
     const uid = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    this._users[uid] = { firstName, lastName, dob, createdAt: Date.now() };
+    this._users[uid] = { firstName, lastName, createdAt: Date.now() };
     localStorage.setItem('nexus_users', JSON.stringify(this._users));
     return uid;
   }
@@ -260,7 +266,7 @@ function goRegister() {
 
 function resetRegisterState() {
   regCaptures = []; regCaptured = false; regLastBox = null;
-  ['reg-first', 'reg-last', 'reg-dob'].forEach(id => {
+  ['reg-first', 'reg-last'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -363,12 +369,10 @@ async function captureRegFace() {
 async function submitRegistration() {
   const firstName = document.getElementById('reg-first').value.trim();
   const lastName  = document.getElementById('reg-last').value.trim();
-  const dob       = document.getElementById('reg-dob').value.trim();
   if (!firstName || !lastName) { setRegStatus('First and last name are required.', 'var(--error)'); return; }
-  if (!dob)                     { setRegStatus('Date of birth is required.',         'var(--error)'); return; }
   if (!regCaptures.length)      { setRegStatus('Capture your face first.',           'var(--error)'); return; }
 
-  const uid = store.create(firstName, lastName, dob);
+  const uid = store.create(firstName, lastName);
   for (const desc of regCaptures) store.addFace(uid, desc);
   stopRegCam();
   showToast('ACCOUNT CREATED SUCCESSFULLY');
@@ -535,7 +539,6 @@ function goWelcome(uid) {
   const user = store.getUser(uid);
   if (!user) { showScreen('screen-home'); return; }
   document.getElementById('welcome-name').textContent = `${user.firstName} ${user.lastName}`;
-  document.getElementById('welcome-dob').textContent  = user.dob;
   showToast('IDENTITY VERIFIED — WELCOME BACK');
   showScreen('screen-welcome');
 }
